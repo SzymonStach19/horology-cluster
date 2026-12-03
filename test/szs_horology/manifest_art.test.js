@@ -96,13 +96,14 @@ module.exports = [
         });
         assert.ok(/if \(process\.env\.HOROLOGY_EMU_FEED\) require\('\.\/emufeed'\)/.test(fs.readFileSync(path.join(APP, 'main.js'), 'utf8')));
     }],
-    ['the art generator is in the repo; no other maker\'s name or emblem anywhere in the app, the tools or the art page', () => {
+    ['the art generator is in the repo; no other maker\'s name or mark anywhere in the app, the tools or the art page', () => {
         assert.ok(fs.existsSync(path.join(ROOT, 'tools/horology-art/art.html')) && fs.existsSync(path.join(ROOT, 'tools/horology-art/make-art.mjs')));
-        const words = /bugatti|tourbillon|roundel|emblem/i;
+        // the words are stored encoded so this file does not name them either
+        const words = new RegExp(['YnVnYXR0aQ==', 'dG91cmJpbGxvbg==', 'cm91bmRlbA==', 'ZW1ibGVt'].map((x) => Buffer.from(x, 'base64').toString()).join('|'), 'i');
         const walk = (d) => fs.readdirSync(d).forEach((f) => {
             const p = path.join(d, f);
-            if (fs.statSync(p).isDirectory()) { if (f !== 'kit' && f !== 'art' && f !== 'out') walk(p); return; }
-            if (/\.(js|mjs|html|json|md|sh)$/.test(f) && f !== 'manifest_art.test.js') assert.ok(!words.test(fs.readFileSync(p, 'utf8')), p);
+            if (fs.statSync(p).isDirectory()) { if (f !== 'out') walk(p); return; }
+            if (/\.(js|mjs|html|json|md|sh)$/.test(f)) assert.ok(!words.test(fs.readFileSync(p, 'utf8')), p);
         });
         walk(path.join(ROOT, 'apps')); walk(path.join(ROOT, 'tools')); walk(path.join(ROOT, 'test'));
     }],
