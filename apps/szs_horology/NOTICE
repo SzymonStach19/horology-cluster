@@ -1,0 +1,10 @@
+cluster_render_client.js is the cluster-render service's Node 8 client, Copyright (C) 2026 Robert Nisipeanu,
+licensed under the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/). It is an unmodified copy of
+native/cluster-render/js/cluster_render_client.js from https://github.com/robertnisipeanu/idrive-apps at commit
+793da1ec9c8f761fe9aa319cddb48544bada40b6; its source is available there. tools/check.sh checks its
+sha256 against that commit's copy.
+
+The cover's art (art/art.json) has its dial numerals, labels, speed digits and gear labels rasterised from
+Barlow Semi Condensed (Copyright 2017 The Barlow Project Authors, https://github.com/jpt/barlow), licensed under
+the SIL Open Font License 1.1 (https://openfontlicense.org). No font file is shipped; tools/horology-art/art.html
+loads the face from Google Fonts when the art is generated.

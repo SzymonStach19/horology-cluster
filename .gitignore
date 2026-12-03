@@ -1,0 +1,11 @@
+oap-sdk/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+*.mgu
+*.tgz
+.DS_Store
+docs/compare-with-photo.png
+test/szs_horology/out/
+.idea/

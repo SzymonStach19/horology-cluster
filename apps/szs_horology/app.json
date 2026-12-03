@@ -1,0 +1,186 @@
+{
+  "id": "szs_horology",
+  "title": "Horology Cluster",
+  "description": "A mechanical-watch style cluster for plug-in hybrids: speed and revs on one big dial, oil, coolant, HV charge and fuel on the left, power and the e-motor on the right, over a watch movement. Off until you turn it on",
+  "version": "0.1.0",
+  "mguAppStartType": "autostart",
+  "vendor": "custom",
+  "loggingId": "OAHC",
+  "iconGlyph": "rpm",
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusFESVehicleDynamicSwitchHMI": "s",
+      "statusActualValueTorque2": "rs",
+      "_optional": "the drive mode (without it the cover only shows with When to show = Always) and the torque for the power dial"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs",
+      "_optional": "fuel (litres, shown as a share of the tank)"
+    },
+    "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
+      "basicList": "rs",
+      "_optional": "Check Control messages (Safety > BMW popups): used when the car sends them; Require keeps the cover off without them"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "newCCMessage": "rs",
+      "_optional": "new Check Control messages"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "statusPowerRelativHybrid": "rs",
+      "statusChargeOfBatteryHybrid": "rs",
+      "statusBatteryTemperature": "rs",
+      "statusOperatingModeHybrid": "rs",
+      "_optional": "PHEV: the eDRIVE / charge needle % (the e-motor ring), HV charge, HV temperature and the hybrid operating mode"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Horology Cluster",
+      "buttons": [
+        [
+          "BTN_COVER",
+          "Cover on/off"
+        ],
+        [
+          "BTN_ALL",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "coverOn",
+      "label": "Cover the cluster",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "whenToShow",
+      "label": "When to show",
+      "type": "choice",
+      "default": "sport",
+      "options": [
+        [
+          "sportind",
+          "Sport Individual only"
+        ],
+        [
+          "sportplus",
+          "Sport+ only"
+        ],
+        [
+          "sport",
+          "Sport and above"
+        ],
+        [
+          "always",
+          "Always"
+        ]
+      ]
+    },
+    {
+      "key": "bright",
+      "label": "Brightness",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "markDefault": true,
+      "steps": [
+        20,
+        40,
+        60,
+        80,
+        100
+      ]
+    },
+    {
+      "key": "nightDim",
+      "label": "Night dim",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "popupGuard",
+      "label": "BMW popups (Check Control)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Use when the car sends them"
+        ],
+        [
+          "require",
+          "Require them (cover stays off without)"
+        ],
+        [
+          "ignore",
+          "Ignore popups (risky)"
+        ]
+      ]
+    },
+    {
+      "key": "modeMissingDrop",
+      "label": "Drop the cover if the drive mode is missing",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "speedStaleMs",
+      "label": "Speed timeout (always on)",
+      "type": "number",
+      "default": 1000,
+      "markDefault": true,
+      "steps": [
+        500,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000
+      ],
+      "labels": {
+        "500": "0.5 s",
+        "1000": "1 s",
+        "1500": "1.5 s",
+        "2000": "2 s",
+        "2500": "2.5 s",
+        "3000": "3 s"
+      }
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto"
+        ],
+        [
+          "on",
+          "Always"
+        ],
+        [
+          "off",
+          "Never"
+        ]
+      ]
+    }
+  ]
+}
