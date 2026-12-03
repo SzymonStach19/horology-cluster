@@ -121,4 +121,15 @@ module.exports = [
         assert.deepStrictEqual(ART.handsB.cells.map((c) => c.name), ART.hands.cells.map((c) => c.name));
         ST.STYLES.forEach((st) => ST.THEMES.forEach((th) => assert.ok(ST.memoryOf(ART, st, th) <= cfg.memoryBudgetBytes, st + ' ' + th)));
     }],
+    ['Look > Style: Dark takes its own background pair, the BMW needles tinted red; its metal darker than the BMW plate', () => {
+        const d = ST.horologyStages(ART, cfg, 'plate', 'dark')[0], dk = ST.horologyStages(ART, cfg, 'black', 'dark')[0];
+        assert.deepStrictEqual(d.assets.map((a) => a.name), ['bgYd', 'bgCd', 'handsB', 'glyphs']);
+        assert.deepStrictEqual(dk.assets.map((a) => a.name), ['bgYdk', 'bgCdk', 'handsB', 'glyphs']);
+        assert.ok(/const vec3 TINT = vec3\(2\.412, 0\.3973/.test(d.fs), 'tinted red');
+        assert.deepStrictEqual(ST.THEMES, ['watch', 'bmw', 'dark']);
+        // the plate between the dials, and the black panel left at its 15
+        const yd = ST.pixelsOf(ART, 'bgYd'), yb = ST.pixelsOf(ART, 'bgYb'), ydk = ST.pixelsOf(ART, 'bgYdk'), at = (px, x, y) => px[y * 1920 + x];
+        assert.ok(at(yd, 610, 120) < at(yb, 610, 120) - 20, 'darker plate: ' + at(yd, 610, 120) + ' / ' + at(yb, 610, 120));
+        assert.strictEqual(at(ydk, 5, 5), 15);
+    }],
 ];

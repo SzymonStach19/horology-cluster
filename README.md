@@ -18,13 +18,18 @@ gilosz, odsłonięte koła zębate i wskazówki z cieniem. Rysuje się przez us�
 | Prawa: e-motor | 0–80 (napęd), do −30 (rekuperacja) | `Efficiencytainment2.statusPowerRelativHybrid` |
 | Lewa, małe tarcze | olej i płyn chłodzący 50–130 °C, bateria HV 0–100 %, paliwo 0–100 % | temperatury z kit (`Car`), `Efficiencytainment2.statusChargeOfBatteryHybrid`, `KombiIF.statusRangeTankStatus` |
 
-**Styl do wyboru** (Look → Style): *Watch* (domyślny: stalowe wskazówki, pomarańczowa strefa obrotów, rubiny)
-albo *BMW* (pomarańczowo-czerwone wskazówki, czerwona strefa, płyta ze szczotkowanego aluminium, stalowe kapsle
-zamiast rubinów, cienka podświetlona linia w skalach). Bez znaków BMW.
+**Styl do wyboru** (Look → Style): *Watch* (domyślny: stalowe wskazówki, pomarańczowa strefa obrotów, rubiny),
+*BMW* (pomarańczowo-czerwone wskazówki, czerwona strefa, płyta ze szczotkowanego aluminium, stalowe kapsle
+zamiast rubinów, cienka podświetlona linia w skalach) albo *Dark* (te same elementy w ciemnym grafitowym metalu, czerwone
+wskazówki i strefa obrotów, niebieskie podświetlenie skal i niebieskie kapsle). Bez znaków BMW.
 
 ![Styl BMW](docs/preview-bmw.png)
 
 *Styl BMW narysowany przez shader aplikacji (`shader_check`).*
+
+![Styl Dark](docs/preview-dark.png)
+
+*Styl Dark, również z shadera aplikacji.*
 
 **Tło do wyboru** (Look → Background): *Steel plate* (domyślne, tarcze osadzone w stalowej płycie, jak na podglądzie)
 albo *Black* (same okrągłe tarcze na ciemnym tle). Styl i tło można łączyć dowolnie. Zmiana w trakcie jazdy przebudowuje nakładkę od nowa;
@@ -34,7 +39,7 @@ Brak wartości oznacza brak wskazówki. Aplikacja nigdy nie parkuje wskazówki n
 
 ## Status: niesprawdzone na aucie
 
-- **Nic z tej aplikacji nie było uruchomione w aucie.** Testy przechodzą na komputerze (133 testy jednostkowe i
+- **Nic z tej aplikacji nie było uruchomione w aucie.** Testy przechodzą na komputerze (139 testów jednostkowych i
   przepływu oraz `shader_check` w WebGL1 / GLSL ES 1.00), ale shadera nie da się sprawdzić bez prawdziwego KOMBI.
 - Koła zębate stoją w miejscu. Animacja jest odłożona do kolejnej wersji.
 - Skale są tylko metryczne: km/h, °C i kW.
@@ -80,7 +85,7 @@ PLAYWRIGHT=/ścieżka/do/playwright/index.mjs node tools/horology-art/make-art.m
 ```
 
 Strona ładuje czcionkę Barlow Semi Condensed z Google Fonts, więc generator potrzebuje sieci. Bez czcionki przerywa
-pracę. Ten sam kod daje ten sam plik (stałe ziarno szumu). Generator tworzy oba style z oboma tłami i zapisuje też `docs/preview.png`.
+pracę. Ten sam kod daje ten sam plik (stałe ziarno szumu). Generator tworzy wszystkie trzy style z oboma tłami i zapisuje też `docs/preview.png`.
 
 ## Pochodzenie i licencje
 

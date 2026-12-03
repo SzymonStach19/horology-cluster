@@ -6,8 +6,9 @@ const c=document.getElementById('cv');let g=c.getContext('2d');
 let SEED=0x5eed1e;const rnd=()=>{SEED|=0;SEED=SEED+0x6D2B79F5|0;let t=Math.imul(SEED^SEED>>>15,1|SEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=Math.PI/180,F='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 const CX=960,CY=345,LX=382,LY=432,RX=1542,RY=432;
-// window.LOOK: 'watch' (default) or 'bmw' (orange-red needles, red zone, brushed aluminium plate, steel caps, lit scale lines)
-const BMW=()=>window.LOOK==='bmw';
+// window.LOOK: 'watch' (default), 'bmw' (orange-red needles, red zone, brushed aluminium plate, steel caps, lit scale lines)
+// or 'dark' (the BMW pieces in dark gunmetal: red needles and zone, blue caps and blue lit scale lines)
+const BMW=()=>window.LOOK==='bmw'||window.LOOK==='dark',DARK=()=>window.LOOK==='dark';
 const RED='#e2402e',ORG='#e8742c',WH='#eef0f2',GR='#b9bec5',DG='#7d838b';
 let ZONE=ORG; // the revs' red zone: orange on the watch look, red on the BMW look
 const ang=(v,mn,mx,a0,a1)=>(a0+(a1-a0)*Math.max(0,Math.min(1,(v-mn)/(mx-mn))))*R;
@@ -301,8 +302,14 @@ const FACES=[['400 76px '+F],['500 28px '+F],['600 13px '+F],['500 27px '+F],['6
 async function fontsReady(){for(const f of FACES){await document.fonts.load(f[0]);if(!document.fonts.check(f[0].replace(F,'"Barlow Semi Condensed"')))throw new Error('font not loaded: '+f[0])}}
 // the static background: everything but the hands, the hubs, the speed digits and the gear
 // window.STYLE: 'plate' (default) the dials set in the steel plate; 'black' the round dials alone on the panel's dark (15: the LCD shows 0 as its lit backlight)
-function drawBg(){g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);const black=window.STYLE==='black';ZONE=BMW()?'#ff3b1f':ORG;g.fillStyle=black?'#0f0f0f':'#000';g.fillRect(0,0,1920,720);if(!black)plate();centre(0,0,'','');left(0,0,0,0);right(0,0);
- if(BMW()){glow(CX,CY,212,128,412);glow(RX,RY,149,0,360)}}
+function drawBg(){g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);const black=window.STYLE==='black';ZONE=DARK()?'#ff2a2a':BMW()?'#ff3b1f':ORG;g.fillStyle=black?'#0f0f0f':'#000';g.fillRect(0,0,1920,720);if(!black)plate();centre(0,0,'','');left(0,0,0,0);right(0,0);
+ if(DARK())gunmetal();
+ if(BMW()){glow(CX,CY,212,128,412);glow(RX,RY,149,0,360)}
+ if(DARK()){g.save();g.shadowColor='rgba(255,40,40,0.9)';g.shadowBlur=8;g.strokeStyle=ZONE;g.lineWidth=3.5;g.beginPath();g.arc(CX,CY,149,ang(6.5,0,8,135,405),ang(8,0,8,135,405));g.stroke();g.restore()}}
+/** The dark look: every lit metal a step darker (a curve on each channel: black and white stay, the mid greys sink, a little cooler), so the colours drawn after it stay bright. */
+function gunmetal(){const im=g.getImageData(0,0,1920,720),d=im.data,L=new Uint8Array(256),Lb=new Uint8Array(256);
+ for(let v=0;v<256;v++){const t=v<=15?0:(v-15)/240;L[v]=v<=15?v:Math.round(15+240*Math.pow(t,2.6)*0.9);Lb[v]=v<=15?v:Math.round(15+240*Math.pow(t,2.35)*0.97)}
+ for(let i=0;i<d.length;i+=4){d[i]=L[d[i]];d[i+1]=L[d[i+1]];d[i+2]=Lb[d[i+2]]}g.putImageData(im,0,0)}
 // the hands, flat at angle 0 pointing right, no shadow: kind -> its draw call, reach and screen-space shadow
 const handsDef=()=>BMW()?[
  {name:'speedC',fn:(x,y)=>speedHand(x,y,0,236),tail:30,len:236,hw:7.2,sigma:5,off:[3,6],alpha:0.75},
@@ -348,8 +355,8 @@ function glyphAtlas(){
  return {w:W,h:H,cells,data:b64(out),speed:{cx:CX+2,cy:CY+236},gear:{cx:CX-136,cy:CY+238}}}
 window.makeArt=async()=>{await fontsReady();const grab=(st)=>{window.STYLE=st;drawBg();return b64(new Uint8Array(g.getImageData(0,0,1920,720).data.buffer))};
  const look=(l)=>{window.LOOK=l;const r={bg:grab('plate'),bgBlack:grab('black'),hands:handAtlas()};window.LOOK='watch';window.STYLE='plate';return r};
- const w=look('watch'),b=look('bmw');
- return {bg:w.bg,bgBlack:w.bgBlack,hands:w.hands,bmw:b,glyphs:glyphAtlas(),dials:{CX,CY,LX,LY,RX,RY}}};
+ const w=look('watch'),b=look('bmw'),d=look('dark');
+ return {bg:w.bg,bgBlack:w.bgBlack,hands:w.hands,bmw:b,dark:{bg:d.bg,bgBlack:d.bgBlack},glyphs:glyphAtlas(),dials:{CX,CY,LX,LY,RX,RY}}};
 // the whole cluster at given values, drawn the canvas way (docs pictures, made from this repo's own code)
 window.preview=async(sp,rpm,gear,oil,cool,hv,fuel,pw,pe)=>{await fontsReady();drawBg();
  const hub=(x,y,r,ri,rc)=>{circ(x,y,r);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();g.strokeStyle='rgba(0,0,0,0.5)';g.lineWidth=1;g.stroke();circ(x,y,ri);g.fillStyle='#1c1f22';g.fill();circ(x,y,rc);g.fillStyle='#c9ced3';g.fill()};
@@ -363,24 +370,27 @@ window.preview=async(sp,rpm,gear,oil,cool,hv,fuel,pw,pe)=>{await fontsReady();dr
 
 // ---- the BMW look: orange-red needles, steel caps with a hex socket instead of jewels, lit scale lines ----
 const NEEDLE=[[0,'#ff8a5c'],[0.45,'#ff4a1c'],[0.55,'#e0360f'],[1,'#a82408']];
-function jewelB(x,y,r){circ(x,y,r+2.5);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();circ(x,y,r);g.fillStyle=lin(x,y-r,x,y+r,[[0,'#eef1f4'],[1,'#7d848c']]);g.fill();
+// the preview's needles: the shader tints the same luma (handsB) with the look's colour, so only the drawn preview needs its own gradient
+const NEEDLE_D=[[0,'#ff7a7a'],[0.45,'#ff2a2a'],[0.55,'#d81616'],[1,'#8c0a0a']];
+const needle=()=>DARK()?NEEDLE_D:NEEDLE;
+function jewelB(x,y,r){circ(x,y,r+2.5);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();circ(x,y,r);g.fillStyle=lin(x,y-r,x,y+r,DARK()?[[0,'#7cc0ff'],[1,'#0d4fb0']]:[[0,'#eef1f4'],[1,'#7d848c']]);g.fill();
  g.save();g.translate(x,y);g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;g.lineTo(Math.cos(a)*r*0.45,Math.sin(a)*r*0.45)}g.closePath();g.fillStyle='#2a2e33';g.fill();g.restore()}
 function speedHandB(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
  const w=6,P=[[-30,-w*1.2],[len-30,-w*0.7],[len,-1.6],[len,1.6],[len-30,w*0.7],[-30,w*1.2]];
- poly(P);g.fillStyle=lin(0,-w,0,w,NEEDLE);g.fill();g.shadowColor='transparent';
+ poly(P);g.fillStyle=lin(0,-w,0,w,needle());g.fill();g.shadowColor='transparent';
  g.strokeStyle='rgba(255,190,160,0.8)';g.lineWidth=0.8;g.beginPath();g.moveTo(-26,-0.3);g.lineTo(len-2,-0.3);g.stroke();
  g.strokeStyle='rgba(60,10,0,0.6)';poly(P);g.stroke();g.restore()}
 function rpmHandB(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
  const P=[[-len*0.22,-5],[len*0.8,-3],[len,-1.2],[len,1.2],[len*0.8,3],[-len*0.22,5]];
- poly(P);g.fillStyle=lin(0,-5,0,5,NEEDLE);g.fill();g.shadowColor='transparent';
+ poly(P);g.fillStyle=lin(0,-5,0,5,needle());g.fill();g.shadowColor='transparent';
  g.fillStyle='#2b2f34';g.beginPath();g.rect(len*0.08,-1.2,len*0.45,2.4);g.fill();
  g.strokeStyle='rgba(60,10,0,0.6)';g.lineWidth=0.8;poly(P);g.stroke();g.restore()}
 function subHandOnlyB(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);
- poly([[-tail,-2.6],[len-6,-1.8],[len,0],[len-6,1.8],[-tail,2.6]]);g.fillStyle=lin(0,-2.6,0,2.6,NEEDLE);g.fill();g.restore()}
+ poly([[-tail,-2.6],[len-6,-1.8],[len,0],[len-6,1.8],[-tail,2.6]]);g.fillStyle=lin(0,-2.6,0,2.6,needle());g.fill();g.restore()}
 function subHandB(x,y,a,len,tail){g.save();g.shadowColor='rgba(0,0,0,0.8)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=3;subHandOnlyB(x,y,a,len,tail);g.restore();
  circ(x,y,6.5);g.fillStyle=lin(x,y-6.5,x,y+6.5,[[0,'#5a6066'],[1,'#25282c']]);g.fill();circ(x,y,2.6);g.fillStyle='#9aa1a8';g.fill()}
 /** A thin lit line inside a scale from a0 to a1 degrees (the centre dial's skips the speed display at the bottom). */
-function glow(x,y,r,a0,a1){g.save();g.shadowColor='rgba(255,70,30,0.9)';g.shadowBlur=8;g.strokeStyle='rgba(255,90,40,0.85)';g.lineWidth=1.4;g.beginPath();g.arc(x,y,r,a0*R,a1*R);g.stroke();g.restore()}
+function glow(x,y,r,a0,a1){g.save();g.shadowColor=DARK()?'rgba(40,140,255,0.95)':'rgba(255,70,30,0.9)';g.shadowBlur=8;g.strokeStyle=DARK()?'rgba(70,160,255,0.9)':'rgba(255,90,40,0.85)';g.lineWidth=1.4;g.beginPath();g.arc(x,y,r,a0*R,a1*R);g.stroke();g.restore()}
 function jewel(...a){return BMW()?jewelB(...a):jewelS(...a)}
 function speedHand(...a){return BMW()?speedHandB(...a):speedHandS(...a)}
 function rpmHand(...a){return BMW()?rpmHandB(...a):rpmHandS(...a)}

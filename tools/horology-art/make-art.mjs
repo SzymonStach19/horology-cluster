@@ -5,6 +5,7 @@
 //   bgC     r8  960 x 720   its chroma at half resolution: Cb in the top half (960 x 360), Cr in the bottom half
 //   bgYk, bgCk              the same for the black background (the round dials alone, Look > Background: Black)
 //   bgYb, bgCb, bgYbk, bgCbk  the BMW look's plate and black backgrounds (Look > Style: BMW)
+//   bgYd, bgCd, bgYdk, bgCdk  the dark look's plate and black backgrounds (Look > Style: Dark; its needles are handsB tinted red)
 //   handsB  rgba8           the BMW look's needles, as hands (the shader tints their luma orange-red)
 //   hands   rgba8           the hands flat at angle 0: r luma x coverage, g coverage, b the shadow's coverage
 //   glyphs  r8              the speed digits and the gear labels (coverage)
@@ -55,7 +56,7 @@ try {
         return [Y, C];
     };
     const hw = W / 2;
-    const [Y, C] = yc(art.bg), [Yk, Ck] = yc(art.bgBlack), [Yb, Cb] = yc(art.bmw.bg), [Ybk, Cbk] = yc(art.bmw.bgBlack);
+    const [Y, C] = yc(art.bg), [Yk, Ck] = yc(art.bgBlack), [Yb, Cb] = yc(art.bmw.bg), [Ybk, Cbk] = yc(art.bmw.bgBlack), [Yd, Cd] = yc(art.dark.bg), [Ydk, Cdk] = yc(art.dark.bgBlack);
     const raw = [
         ['bgY', 'r8', W, H, 'nearest', Y],
         ['bgC', 'r8', hw, H, 'bilinear', C],
@@ -65,6 +66,10 @@ try {
         ['bgCb', 'r8', hw, H, 'bilinear', Cb],
         ['bgYbk', 'r8', W, H, 'nearest', Ybk],
         ['bgCbk', 'r8', hw, H, 'bilinear', Cbk],
+        ['bgYd', 'r8', W, H, 'nearest', Yd],
+        ['bgCd', 'r8', hw, H, 'bilinear', Cd],
+        ['bgYdk', 'r8', W, H, 'nearest', Ydk],
+        ['bgCdk', 'r8', hw, H, 'bilinear', Cdk],
         ['hands', 'rgba8', art.hands.w, art.hands.h, 'bilinear', Buffer.from(art.hands.data, 'base64')],
         ['handsB', 'rgba8', art.bmw.hands.w, art.bmw.hands.h, 'bilinear', Buffer.from(art.bmw.hands.data, 'base64')],
         ['glyphs', 'r8', art.glyphs.w, art.glyphs.h, 'nearest', Buffer.from(art.glyphs.data, 'base64')],

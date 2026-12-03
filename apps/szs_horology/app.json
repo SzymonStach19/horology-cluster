@@ -2,7 +2,7 @@
   "id": "szs_horology",
   "title": "Horology Cluster",
   "description": "A mechanical-watch style cluster for plug-in hybrids: speed and revs on one big dial, oil, coolant, HV charge and fuel on the left, power and the e-motor on the right, over a watch movement. Off until you turn it on",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mguAppStartType": "autostart",
   "vendor": "custom",
   "loggingId": "OAHC",
@@ -120,6 +120,10 @@
         [
           "bmw",
           "BMW"
+        ],
+        [
+          "dark",
+          "Dark"
         ]
       ]
     },

@@ -650,4 +650,13 @@ module.exports = [
         await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again');
         await r.done();
     }],
+    ['Look > Style: Dark while shown rebuilds the cover with the dark background (bgYd) and the needles it tints red (handsB)', async () => {
+        const r = await shownApp({});
+        const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
+        const before = mine(r)[0].conn;
+        r.settings.set('theme', 'dark');
+        await until(() => /> pixels bgYd \(/.test(diag()) && /> pixels handsB \(/.test(diag()), 6000, 'the dark art uploaded');
+        await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again');
+        await r.done();
+    }],
 ];

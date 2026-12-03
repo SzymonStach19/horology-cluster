@@ -74,7 +74,7 @@ mgu.run({
             const artOk = !!(art && art.v === 1 && art.hands && art.glyphs && (art.items || []).length === ST.ART_ITEMS.length);
             if (!artOk) log.warn('art/art.json missing or not v1: the cover stays off');
             const styleOf = () => (v && v.background === 'black' ? 'black' : 'plate');
-            const themeOf = () => (v && v.theme === 'bmw' ? 'bmw' : 'watch');
+            const themeOf = () => (v && (v.theme === 'bmw' || v.theme === 'dark') ? v.theme : 'watch');
             const variantOf = () => styleOf() + ':' + themeOf();
             const viewStages = () => ST.horologyStages(art || {}, cfg, styleOf(), themeOf());
             const sc = (k, raw) => {

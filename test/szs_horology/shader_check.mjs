@@ -22,7 +22,7 @@ const ART = JSON.parse(fs.readFileSync(path.join(APP, 'art/art.json'), 'utf8'));
 const failures = [];
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) failures.push(what); };
 
-const STG = ST.horologyStages(ART, cfg)[0], STGK = ST.horologyStages(ART, cfg, 'black')[0], STGB = ST.horologyStages(ART, cfg, 'plate', 'bmw')[0];
+const STG = ST.horologyStages(ART, cfg)[0], STGK = ST.horologyStages(ART, cfg, 'black')[0], STGB = ST.horologyStages(ART, cfg, 'plate', 'bmw')[0], STGD = ST.horologyStages(ART, cfg, 'plate', 'dark')[0];
 const PROGRAMS = { dials: STG.fs, known: S.knownFs(), FS_SOLID: S.FS_SOLID, FS_TEX: S.FS_TEX };
 const browser = await launch();
 try {
@@ -53,7 +53,7 @@ try {
     }
 
     // the real art, uploaded once
-    const assets = STG.assets.concat(STGK.assets.slice(0, 2), STGB.assets.slice(0, 3)).map((a) => ({ key: a.name, format: a.format, w: a.w, h: a.h, sampling: a.sampling, b64: zlib.deflateRawSync(a.px()).toString('base64') }));
+    const assets = STG.assets.concat(STGK.assets.slice(0, 2), STGB.assets.slice(0, 3), STGD.assets.slice(0, 2)).map((a) => ({ key: a.name, format: a.format, w: a.w, h: a.h, sampling: a.sampling, b64: zlib.deflateRawSync(a.px()).toString('base64') }));
     await page.evaluate(async (list) => {
         window.__cr = window.CRDraw.create(document.getElementById('c'));
         const inflate = async (b64) => {
@@ -126,6 +126,11 @@ try {
         rb.out.forEach((p, i) => check(p[0] > 180 && p[0] > p[1] + 80 && p[0] > p[2] + 100, 'bmw: needle ' + ['speed', 'revs', 'power', 'charge'][i] + ' orange-red (' + p.slice(0, 3) + ')'));
         const rn = await probe([layer({ level: 1 }, 1, STGB)], sp2);
         check(rn.out.every((p) => !(p[0] > 180 && p[0] > p[1] + 80)), 'bmw: no value, no needle');
+        // Look > Style: Dark: the same needles, red (green and blue alike, both low)
+        const rd = await probe([layer(DEMO, 1, STGD)], sp2, true);
+        fs.writeFileSync(path.join(here, 'out/dials-dark.png'), Buffer.from(rd.png.split(',')[1], 'base64'));
+        check(!rd.errors.length, 'dark: drawn without shader errors' + (rd.errors.length ? ': ' + rd.errors.join(' | ') : ''));
+        rd.out.forEach((p, i) => check(p[0] > 180 && p[1] < 110 && Math.abs(p[1] - p[2]) < 25, 'dark: needle ' + ['speed', 'revs', 'power', 'charge'][i] + ' red (' + p.slice(0, 3) + ')'));
     }
     r = await probe([layer(DEMO, 0)], spots.concat([[5, 5]]));
     check(r.out.every((p) => p[0] + p[1] + p[2] === 0), 'dials: u_alive 0 draws nothing (' + JSON.stringify(r.out[0]) + ')');

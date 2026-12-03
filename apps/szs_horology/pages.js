@@ -162,7 +162,7 @@ function look(m) {
         id: 'look',
         rows: [
             row('bright', 'stepper', 'Brightness', 'The whole cover', stepper(m, 'look', 'bright', v.bright, steps), { value: v.bright + '%' }),
-            row('theme', 'pills', 'Style', v.theme === 'bmw' ? 'Orange-red needles, a red zone, brushed aluminium' : 'Steel hands, an orange zone, jewels', pills(m, 'look', 'theme', v.theme), { value: v.theme === 'bmw' ? 'BMW' : 'Watch' }),
+            row('theme', 'pills', 'Style', v.theme === 'bmw' ? 'Orange-red needles, a red zone, brushed aluminium' : v.theme === 'dark' ? 'Dark gunmetal, red needles, blue lit lines' : 'Steel hands, an orange zone, jewels', pills(m, 'look', 'theme', v.theme), { value: v.theme === 'bmw' ? 'BMW' : v.theme === 'dark' ? 'Dark' : 'Watch' }),
             row('background', 'pills', 'Background', v.background === 'black' ? 'The round dials alone on black' : 'The dials set in the steel plate', pills(m, 'look', 'background', v.background), { value: v.background === 'black' ? 'Black' : 'Steel plate' }),
             row('nightDim', 'toggle', 'Night dim', 'Dims to ' + dim + '%. Manual: the car\'s light signal is not read', toggle('look', 'nightDim', v.nightDim === true)),
         ],

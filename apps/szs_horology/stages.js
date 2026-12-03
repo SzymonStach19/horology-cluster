@@ -4,7 +4,7 @@
  * order output.js builds them (each confirmed by the renderer's status before the next). Pure: no I/O, Node 8.
  *
  *   horologyStages(art, cfg, style, theme)  the cover: 1 layer over the whole panel, opaque (shader.dialsFs); style
- *                            'plate' (default) or 'black' picks the background, theme 'watch' (default) or 'bmw' the look
+ *                            'plate' (default) or 'black' picks the background, theme 'watch' (default), 'bmw' or 'dark' the look
  *       1 DIALS  the static background (bgY luma + bgC half-resolution chroma), the speed digits and the gear (glyph
  *                quads), the eight hands (hand sprites turned in the shader, each with its shadow) and the hub caps
  *   knownStages(card, cfg)   the KNOWN step: G's Dash's full-screen cluster test shape: one layer over the panel, one r8
@@ -87,15 +87,16 @@ const artAsset = (art, n) => {
     const it = itemOf(art, n) || { w: 0, h: 0, format: 'r8' };
     return { name: n, format: it.format, w: it.w, h: it.h, sampling: it.sampling || 'nearest', px: () => pixelsOf(art, n) };
 };
-const ART_ITEMS = ['bgY', 'bgC', 'bgYk', 'bgCk', 'bgYb', 'bgCb', 'bgYbk', 'bgCbk', 'hands', 'handsB', 'glyphs'];
+const ART_ITEMS = ['bgY', 'bgC', 'bgYk', 'bgCk', 'bgYb', 'bgCb', 'bgYbk', 'bgCbk', 'bgYd', 'bgCd', 'bgYdk', 'bgCdk', 'hands', 'handsB', 'glyphs'];
 /** Look > Background: the dials set in the steel plate, or the round dials alone on black. */
 const STYLES = ['plate', 'black'];
-/** Look > Style: the watch (steel hands, orange zone, jewels) or BMW (orange-red needles, red zone, brushed aluminium). */
-const THEMES = ['watch', 'bmw'];
-const bgOf = (style, theme) => { const t = (theme === 'bmw' ? 'b' : '') + (style === 'black' ? 'k' : ''); return ['bgY' + t, 'bgC' + t]; };
+/** Look > Style: the watch (steel hands, orange zone, jewels), BMW (orange-red needles, red zone, brushed aluminium) or
+ * dark (the BMW pieces in dark gunmetal, red needles and zone, blue lit lines and caps). */
+const THEMES = ['watch', 'bmw', 'dark'];
+const bgOf = (style, theme) => { const t = (theme === 'bmw' ? 'b' : theme === 'dark' ? 'd' : '') + (style === 'black' ? 'k' : ''); return ['bgY' + t, 'bgC' + t]; };
 
 function horologyStages(art, cfg, style, theme) {
-    const B = cfg.build, bg = bgOf(style, theme), hn = theme === 'bmw' ? 'handsB' : 'hands';
+    const B = cfg.build, bg = bgOf(style, theme), hn = theme === 'bmw' || theme === 'dark' ? 'handsB' : 'hands';
     const level = (f) => (typeof f.level === 'number' ? f.level : 1);
     return [{
         id: 'dials', name: 'DIALS', what: 'the dials: background, hands, speed and gear', rect: PANEL, z: B.z,

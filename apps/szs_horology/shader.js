@@ -40,11 +40,11 @@ function steelFn() {
 
 /**
  * The cover's layer. art: art.json ({ hands, handsB: { w, h, cells }, glyphs: { w, h }, dials }); theme 'bmw': the
- * orange-red needles (handsB's shapes, their luma tinted), else the steel hands. Without art (no art file) a
+ * orange-red needles (handsB's shapes, their luma tinted), 'dark': the same needles tinted red, else the steel hands. Without art (no art file) a
  * program of the same shape that draws nothing but the floor, so a build can still be checked.
  */
 function dialsFs(art, theme) {
-    const bmw = theme === 'bmw' && art && art.handsB;
+    const bmw = (theme === 'bmw' || theme === 'dark') && art && art.handsB;
     const A = bmw ? art.handsB : art && art.hands ? art.hands : { w: 1, h: 1, cells: [] }, Gl = art && art.glyphs ? art.glyphs : { w: 1, h: 1 };
     const D = art && art.dials ? art.dials : { CX: 960, CY: 345, LX: 382, LY: 432, RX: 1542, RY: 432 };
     const cell = (n) => A.cells.filter((c) => c.name === n)[0] || { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0, off: [0, 0] };
@@ -69,7 +69,7 @@ function dialsFs(art, theme) {
         'const vec2 HA = ' + v2(A.w, A.h) + ';',
         'const vec2 GA = ' + v2(Gl.w, Gl.h) + ';',
         // the hands' colour: their luma times this (BMW: #ff4a1c over its own luma, so a mid-grey hand comes out that orange-red)
-        'const vec3 TINT = ' + (bmw ? 'vec3(2.076, 0.6026, 0.228)' : 'vec3(1.0)') + ';',
+        'const vec3 TINT = ' + (!bmw ? 'vec3(1.0)' : theme === 'dark' ? 'vec3(2.412, 0.3973, 0.3973)' : 'vec3(2.076, 0.6026, 0.228)') + ';',
     ]).concat(steelFn()).concat([
         'float aa(float d) { return clamp(d + 0.5, 0.0, 1.0); }',
         'vec3 bg(vec2 q) {',
