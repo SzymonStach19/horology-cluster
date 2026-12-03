@@ -3,12 +3,13 @@
  * stages.js - what the cover and the KNOWN test step put on cluster-render's `panel` target, one layer a stage, in the
  * order output.js builds them (each confirmed by the renderer's status before the next). Pure: no I/O, Node 8.
  *
- *   horologyStages(art, cfg)  the cover: 1 layer over the whole panel, opaque (shader.dialsFs)
+ *   horologyStages(art, cfg, style, theme)  the cover: 1 layer over the whole panel, opaque (shader.dialsFs); style
+ *                            'plate' (default) or 'black' picks the background, theme 'watch' (default) or 'bmw' the look
  *       1 DIALS  the static background (bgY luma + bgC half-resolution chroma), the speed digits and the gear (glyph
  *                quads), the eight hands (hand sprites turned in the shader, each with its shadow) and the hub caps
  *   knownStages(card, cfg)   the KNOWN step: G's Dash's full-screen cluster test shape: one layer over the panel, one r8
  *                            1024 x 576 bilinear asset (card: its pixels)
- *   memoryOf(art)            the cover's share of the renderer's pixel memory: every asset, counted twice (cluster-render)
+ *   memoryOf(art, style, theme)  the cover's share of the renderer's pixel memory: every asset, counted twice (cluster-render)
  *   textQuads(glyphs, f)     the speed digits and the gear label as glyph quads: [{ dst: [x, y, w, h], src: [x, y, 0, 0] }]
  *   angles(f)                the frame's values as the hands' angles in radians (NONE: no hand)
  * A stage: { id, name, what, rect, z, fs, assets: [{ name, format, w, h, sampling, px() }], binds: { sampler: asset },
@@ -86,16 +87,21 @@ const artAsset = (art, n) => {
     const it = itemOf(art, n) || { w: 0, h: 0, format: 'r8' };
     return { name: n, format: it.format, w: it.w, h: it.h, sampling: it.sampling || 'nearest', px: () => pixelsOf(art, n) };
 };
-const ART_ITEMS = ['bgY', 'bgC', 'hands', 'glyphs'];
+const ART_ITEMS = ['bgY', 'bgC', 'bgYk', 'bgCk', 'bgYb', 'bgCb', 'bgYbk', 'bgCbk', 'hands', 'handsB', 'glyphs'];
+/** Look > Background: the dials set in the steel plate, or the round dials alone on black. */
+const STYLES = ['plate', 'black'];
+/** Look > Style: the watch (steel hands, orange zone, jewels) or BMW (orange-red needles, red zone, brushed aluminium). */
+const THEMES = ['watch', 'bmw'];
+const bgOf = (style, theme) => { const t = (theme === 'bmw' ? 'b' : '') + (style === 'black' ? 'k' : ''); return ['bgY' + t, 'bgC' + t]; };
 
-function horologyStages(art, cfg) {
-    const B = cfg.build;
+function horologyStages(art, cfg, style, theme) {
+    const B = cfg.build, bg = bgOf(style, theme), hn = theme === 'bmw' ? 'handsB' : 'hands';
     const level = (f) => (typeof f.level === 'number' ? f.level : 1);
     return [{
         id: 'dials', name: 'DIALS', what: 'the dials: background, hands, speed and gear', rect: PANEL, z: B.z,
-        fs: S.dialsFs(art),
-        assets: ART_ITEMS.map((n) => artAsset(art, n)),
-        binds: { u_y: 'bgY', u_c: 'bgC', u_hands: 'hands', u_glyphs: 'glyphs' },
+        fs: S.dialsFs(art, theme),
+        assets: bg.concat([hn, 'glyphs']).map((n) => artAsset(art, n)),
+        binds: { u_y: bg[0], u_c: bg[1], u_hands: hn, u_glyphs: 'glyphs' },
         statics: () => [],
         live: (f) => {
             const a = angles(f), q = textQuads(art.glyphs, f), dst = [], src = [];
@@ -140,11 +146,11 @@ function knownStages(card, cfg) {
 
 const bytesOf = (a) => a.w * a.h * (a.format === 'r8' ? 1 : 4);
 /** The renderer memory the cover's assets take, as cluster-render counts it (each asset's pixels twice). */
-function memoryOf(art) {
+function memoryOf(art, style, theme) {
     const seen = {};
     let b = 0;
-    horologyStages(art, require('./config')).forEach((s) => s.assets.forEach((a) => { if (!seen[a.name]) { seen[a.name] = true; b += bytesOf(a) * 2; } }));
+    horologyStages(art, require('./config'), style, theme).forEach((s) => s.assets.forEach((a) => { if (!seen[a.name]) { seen[a.name] = true; b += bytesOf(a) * 2; } }));
     return b;
 }
 
-module.exports = { horologyStages, knownStages, knownCard, memoryOf, textQuads, angles, SCALE, NONE, PANEL, KNOWN, ART_ITEMS, bytesOf, pixelsOf };
+module.exports = { STYLES, THEMES, horologyStages, knownStages, knownCard, memoryOf, textQuads, angles, SCALE, NONE, PANEL, KNOWN, ART_ITEMS, bytesOf, pixelsOf };

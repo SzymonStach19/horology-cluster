@@ -39,11 +39,13 @@ function steelFn() {
 }
 
 /**
- * The cover's layer. art: art.json ({ hands: { w, h, cells }, glyphs: { w, h }, dials }); without it (no art file) a
+ * The cover's layer. art: art.json ({ hands, handsB: { w, h, cells }, glyphs: { w, h }, dials }); theme 'bmw': the
+ * orange-red needles (handsB's shapes, their luma tinted), else the steel hands. Without art (no art file) a
  * program of the same shape that draws nothing but the floor, so a build can still be checked.
  */
-function dialsFs(art) {
-    const A = art && art.hands ? art.hands : { w: 1, h: 1, cells: [] }, Gl = art && art.glyphs ? art.glyphs : { w: 1, h: 1 };
+function dialsFs(art, theme) {
+    const bmw = theme === 'bmw' && art && art.handsB;
+    const A = bmw ? art.handsB : art && art.hands ? art.hands : { w: 1, h: 1, cells: [] }, Gl = art && art.glyphs ? art.glyphs : { w: 1, h: 1 };
     const D = art && art.dials ? art.dials : { CX: 960, CY: 345, LX: 382, LY: 432, RX: 1542, RY: 432 };
     const cell = (n) => A.cells.filter((c) => c.name === n)[0] || { x: 0, y: 0, w: 0, h: 0, ox: 0, oy: 0, off: [0, 0] };
     // a hand: the pivot, its angle, its sprite cell (x, y, w, h) and the pivot in it, its shadow's offset
@@ -66,6 +68,8 @@ function dialsFs(art) {
         'uniform float u_alive;',
         'const vec2 HA = ' + v2(A.w, A.h) + ';',
         'const vec2 GA = ' + v2(Gl.w, Gl.h) + ';',
+        // the hands' colour: their luma times this (BMW: #ff4a1c over its own luma, so a mid-grey hand comes out that orange-red)
+        'const vec3 TINT = ' + (bmw ? 'vec3(2.076, 0.6026, 0.228)' : 'vec3(1.0)') + ';',
     ]).concat(steelFn()).concat([
         'float aa(float d) { return clamp(d + 0.5, 0.0, 1.0); }',
         'vec3 bg(vec2 q) {',
@@ -84,7 +88,7 @@ function dialsFs(art) {
         '    if (l.x > 0.0 && l.y > 0.0 && l.x < cl.z && l.y < cl.w) col *= 1.0 - texture2D(u_hands, (cl.xy + l) / HA).b;',
         '    d = q - pv;',
         '    l = vec2(c * d.x + s * d.y, c * d.y - s * d.x) + o;',
-        '    if (l.x > 0.0 && l.y > 0.0 && l.x < cl.z && l.y < cl.w) { vec4 t = texture2D(u_hands, (cl.xy + l) / HA); col = col * (1.0 - t.g) + vec3(t.r); }',
+        '    if (l.x > 0.0 && l.y > 0.0 && l.x < cl.z && l.y < cl.w) { vec4 t = texture2D(u_hands, (cl.xy + l) / HA); col = clamp(col * (1.0 - t.g) + t.r * TINT, 0.0, 1.0); }',
         '    return col;',
         '}',
         '// a steel hub cap: the steel disc (its gradient corner to corner), a dark rim line, a dark disc and a light pin',

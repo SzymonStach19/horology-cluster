@@ -73,7 +73,10 @@ mgu.run({
             try { art = require('./kit/pack').open(path.join(__dirname, 'art')).json('art.json'); } catch (e) { art = null; }
             const artOk = !!(art && art.v === 1 && art.hands && art.glyphs && (art.items || []).length === ST.ART_ITEMS.length);
             if (!artOk) log.warn('art/art.json missing or not v1: the cover stays off');
-            const viewStages = () => ST.horologyStages(art || {}, cfg);
+            const styleOf = () => (v && v.background === 'black' ? 'black' : 'plate');
+            const themeOf = () => (v && v.theme === 'bmw' ? 'bmw' : 'watch');
+            const variantOf = () => styleOf() + ':' + themeOf();
+            const viewStages = () => ST.horologyStages(art || {}, cfg, styleOf(), themeOf());
             const sc = (k, raw) => {
                 const c = cfg.scaling[k];
                 if (!c || !isNum(raw) || raw === c.invalid || (c.invalidFrom !== undefined && raw >= c.invalidFrom)) return null;
@@ -247,7 +250,7 @@ mgu.run({
                 const want = v.coverOn === true && !killed && !safety.tripped() && artOk;
                 if (want) {
                     if (ladder && ladder.running()) ladder.stop('Cover the cluster turned on');
-                    output.arm('metric');
+                    output.arm(variantOf());
                 } else if (output.status().armed) {
                     const why = v.coverOn !== true ? 'cover off' : killed ? 'kill file' : safety.tripped() ? 'stopped after errors' : 'no art';
                     output.disarm(why);
@@ -357,7 +360,7 @@ mgu.run({
             const knownCard = () => card || (card = ST.knownCard(Canvas, (ctx.spec && ctx.spec.version) || ''));
             ladder = createLadder({
                 cfg, log, diag, verify, changed, frame: () => frame(), art: art || {}, knownCard, stages: viewStages,
-                units: () => 'metric',
+                units: variantOf,
                 makeOutput: (opts) => createOutput(Object.assign({ ClusterRender, socketPath: crSocket, log, cfg, guard, art: art || {}, diag, fault: (msg) => log.warn('test: ' + msg) }, opts)),
             });
             function doAction(a) {

@@ -5,7 +5,8 @@
  * layers).
  *
  *   const out = createOutput({ ClusterRender, socketPath, log, cfg, guard, art, fault, diag, name, label, stages, deadman })
- *   out.arm(units)     connect; true when it armed anew (false: already armed for those units)
+ *   out.arm(variant)   connect; true when it armed anew (false: already armed for that variant; another one:
+ *                      dropped and connected again, so the stages are built anew)
  *   out.show(frame)    build the stages if they are not built yet, then show them (below); call it again freely
  *   out.showTest(n)    the plain test steps (2 BAR, 3 TINT, 4 IMAGE): their layers made visible at once
  *   out.update(frame)  live uniforms, only those that changed
@@ -172,10 +173,10 @@ function createOutput(o) {
         return px.length;
     }
 
-    function arm(units) {
-        const variant = units === 'metric' ? 'metric' : 'us';
+    function arm(variant) {
+        variant = String(variant || '');
         if (cr && armedUnits === variant) return false;
-        if (cr) disarm('units changed');
+        if (cr) disarm('look changed');
         cr = client();
         armedUnits = variant;
         uploaded = 0;

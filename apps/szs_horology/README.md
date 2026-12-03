@@ -1,4 +1,4 @@
-# Horology Cluster (`szs_horology`) 0.1.0
+# Horology Cluster (`szs_horology`) 0.1.1
 
 A watchmaker's cover over the instrument cluster, drawn by the cluster-render service on its `panel` target
 (1920 x 720): steel cases, guilloche dials, exposed gear wheels and hands with their shadows. The centre dial carries
@@ -14,13 +14,16 @@ on the X5 45e. The wheels stand still in this version. Metric scales only.
 
 ## How it draws
 
-One opaque effect layer over the whole panel (content z 90, never exclusive), four assets, 4,887,456 bytes of renderer
+One opaque effect layer over the whole panel (content z 90, never exclusive), four assets (art.json holds eleven: two styles x two backgrounds, two sets of hands), 4,887,456 bytes of renderer
 memory as cluster-render counts it (budget 5 MiB of its 16 MiB):
 
 | Asset | Format | What |
 |---|---|---|
 | bgY | r8 1920 x 720 | the static background's luma (BT.601) |
 | bgC | r8 960 x 720 | its chroma at half resolution, Cb over Cr, sampled bilinear |
+| bgYk, bgCk | as bgY, bgC | the black background (Look > Background: Black); the cover loads one pair, never both |
+| bgYb, bgCb, bgYbk, bgCbk | as bgY, bgC | the BMW style's plate and black backgrounds |
+| handsB | rgba8 | the BMW style's needles (their luma, tinted orange-red by the shader's TINT) |
 | hands | rgba8 | the hands drawn flat at angle 0: luma x coverage, coverage, the blurred shadow |
 | glyphs | r8 | the speed digits and the gear labels |
 
@@ -38,7 +41,7 @@ the network for Barlow Semi Condensed from Google Fonts; seeded, so the same sou
 | Page | What |
 |---|---|
 | Home | **Cover the cluster** On/Off (default Off); **When to show**: Sport and above (default), Sport+ only, Sport Individual only, Always; why the cover is off right now and the signals it reads |
-| Look | Brightness; Night dim |
+| Look | **Style**: Watch (default) or BMW (orange-red needles tinted in the shader, a red zone, brushed aluminium, steel caps, lit scale lines; no BMW marks); **Background**: Steel plate (default) or Black (the round dials alone on the panel's dark 15; changing it rebuilds the cover on a new connection); Brightness; Night dim |
 | Safety | **BMW popups**: Use if sent (default), Require, Ignore; **Drop the cover if the drive-mode signal is missing** (default Off); **Speed timeout** 0.5 to 3 s (default 1 s, the guard itself is always on); **Test pattern (parked)**; the guards' state, the signals and what cluster-render says |
 | About | Version, what is unproven on the car, how to remove it safely |
 

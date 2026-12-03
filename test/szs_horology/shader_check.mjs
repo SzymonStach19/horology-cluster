@@ -22,7 +22,7 @@ const ART = JSON.parse(fs.readFileSync(path.join(APP, 'art/art.json'), 'utf8'));
 const failures = [];
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) failures.push(what); };
 
-const STG = ST.horologyStages(ART, cfg)[0];
+const STG = ST.horologyStages(ART, cfg)[0], STGK = ST.horologyStages(ART, cfg, 'black')[0], STGB = ST.horologyStages(ART, cfg, 'plate', 'bmw')[0];
 const PROGRAMS = { dials: STG.fs, known: S.knownFs(), FS_SOLID: S.FS_SOLID, FS_TEX: S.FS_TEX };
 const browser = await launch();
 try {
@@ -53,7 +53,7 @@ try {
     }
 
     // the real art, uploaded once
-    const assets = STG.assets.map((a) => ({ key: a.name, format: a.format, w: a.w, h: a.h, sampling: a.sampling, b64: zlib.deflateRawSync(a.px()).toString('base64') }));
+    const assets = STG.assets.concat(STGK.assets.slice(0, 2), STGB.assets.slice(0, 3)).map((a) => ({ key: a.name, format: a.format, w: a.w, h: a.h, sampling: a.sampling, b64: zlib.deflateRawSync(a.px()).toString('base64') }));
     await page.evaluate(async (list) => {
         window.__cr = window.CRDraw.create(document.getElementById('c'));
         const inflate = async (b64) => {
@@ -63,8 +63,8 @@ try {
         };
         for (const a of list) window.__cr.putAsset(a.key, 1, a, await inflate(a.b64));
     }, assets);
-    const layer = (f, alive) => ({ kind: 'effect', x: 0, y: 0, w: 1920, h: 720, fs: STG.fs, binds: Object.keys(STG.binds).map((k) => [k, STG.binds[k]]),
-        uniforms: STG.live(f).map((u) => [u[0], u[1], u[2] && u[2].type]).concat([['u_alive', [alive]]]) });
+    const layer = (f, alive, stg) => ({ kind: 'effect', x: 0, y: 0, w: 1920, h: 720, fs: (stg || STG).fs, binds: Object.keys((stg || STG).binds).map((k) => [k, (stg || STG).binds[k]]),
+        uniforms: (stg || STG).live(f).map((u) => [u[0], u[1], u[2] && u[2].type]).concat([['u_alive', [alive]]]) });
     const probe = (list, pts, png) => page.evaluate((x) => {
         const cr = window.__cr;
         cr.draw(x.list, 1920, 720);
@@ -112,6 +112,21 @@ try {
     check(await lit({ level: 1 }) > 5, 'dials: no speed shows dashes');
     r = await probe([layer(DEMO, 1)].map((l) => Object.assign(l, { uniforms: l.uniforms.map((u) => (u[0] === 'u_misc' ? ['u_misc', [0.2, 0, 0, 0]] : u)) })), [spots[0]]);
     check(lum(r.out[0]) < 60 && lum(r.out[0]) >= 14, 'dials: brightness 20 % dims the hands (' + r.out[0].slice(0, 3) + ')');
+    // Look > Background: Black: the same hands, the panel's dark 15 between the dials
+    r = await probe([layer(DEMO, 1, STGK)], spots.concat([[5, 5], [610, 120]]), true);
+    fs.writeFileSync(path.join(here, 'out/dials-black.png'), Buffer.from(r.png.split(',')[1], 'base64'));
+    check(spots.every((p, i) => lum(r.out[i]) > 150), 'black: every hand drawn bright');
+    check([4, 5].every((i) => r.out[i].slice(0, 3).every((v) => v >= 14 && v <= 18)), 'black: dark 15 between the dials (' + r.out[4].slice(0, 3) + ' / ' + r.out[5].slice(0, 3) + ')');
+    // Look > Style: BMW: the needles come out orange-red, bright, from the same angles; no value, no needle
+    {
+        const A2 = ST.angles(DEMO), sp2 = [at(D.CX, D.CY, A2.a0[0], 150), at(D.CX, D.CY, A2.a0[1], 130), at(D.RX, D.RY, A2.a0[2], 140), at(D.LX + 82, D.LY - 50, A2.a1[2], 35)];
+        const rb = await probe([layer(DEMO, 1, STGB)], sp2, true);
+        fs.writeFileSync(path.join(here, 'out/dials-bmw.png'), Buffer.from(rb.png.split(',')[1], 'base64'));
+        check(!rb.errors.length, 'bmw: drawn without shader errors' + (rb.errors.length ? ': ' + rb.errors.join(' | ') : ''));
+        rb.out.forEach((p, i) => check(p[0] > 180 && p[0] > p[1] + 80 && p[0] > p[2] + 100, 'bmw: needle ' + ['speed', 'revs', 'power', 'charge'][i] + ' orange-red (' + p.slice(0, 3) + ')'));
+        const rn = await probe([layer({ level: 1 }, 1, STGB)], sp2);
+        check(rn.out.every((p) => !(p[0] > 180 && p[0] > p[1] + 80)), 'bmw: no value, no needle');
+    }
     r = await probe([layer(DEMO, 0)], spots.concat([[5, 5]]));
     check(r.out.every((p) => p[0] + p[1] + p[2] === 0), 'dials: u_alive 0 draws nothing (' + JSON.stringify(r.out[0]) + ')');
 

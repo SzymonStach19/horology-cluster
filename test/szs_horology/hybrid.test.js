@@ -101,4 +101,24 @@ module.exports = [
         assert.strictEqual(live[2][1].length, 4 * S.QUADS);
         assert.deepStrictEqual(live[4][1], [0.5, 0, 0, 0]);
     }],
+    ['Look > Background: Black swaps only the background pair (bgYk, bgCk), the same memory; anything else is the plate', () => {
+        const k = ST.horologyStages(ART, cfg, 'black')[0], p = ST.horologyStages(ART, cfg, 'nonsense')[0];
+        assert.deepStrictEqual(k.assets.map((a) => a.name), ['bgYk', 'bgCk', 'hands', 'glyphs']);
+        assert.deepStrictEqual([k.binds.u_y, k.binds.u_c], ['bgYk', 'bgCk']);
+        assert.deepStrictEqual(p.assets.map((a) => a.name), ['bgY', 'bgC', 'hands', 'glyphs']);
+        ST.STYLES.forEach((st) => assert.ok(ST.memoryOf(ART, st) <= cfg.memoryBudgetBytes, st));
+        // outside the dials the black background is the panel's dark 15, the plate is lit metal
+        const y = ST.pixelsOf(ART, 'bgYk'), yp = ST.pixelsOf(ART, 'bgY'), at = (px, x, yy) => px[yy * 1920 + x];
+        assert.strictEqual(at(y, 5, 5), 15);
+        assert.ok(at(y, 610, 120) <= 16 && at(yp, 610, 120) > 60, 'between the dials: ' + at(y, 610, 120) + ' / ' + at(yp, 610, 120));
+    }],
+    ['Look > Style: BMW takes its own background pair and needles (handsB) and tints them in the shader; every style and background within the memory budget', () => {
+        const b = ST.horologyStages(ART, cfg, 'plate', 'bmw')[0], bk = ST.horologyStages(ART, cfg, 'black', 'bmw')[0], w = ST.horologyStages(ART, cfg, 'plate', 'watch')[0];
+        assert.deepStrictEqual(b.assets.map((a) => a.name), ['bgYb', 'bgCb', 'handsB', 'glyphs']);
+        assert.deepStrictEqual(bk.assets.map((a) => a.name), ['bgYbk', 'bgCbk', 'handsB', 'glyphs']);
+        assert.strictEqual(b.binds.u_hands, 'handsB');
+        assert.ok(/const vec3 TINT = vec3\(2\.076/.test(b.fs) && /const vec3 TINT = vec3\(1\.0\)/.test(w.fs), 'the tint');
+        assert.deepStrictEqual(ART.handsB.cells.map((c) => c.name), ART.hands.cells.map((c) => c.name));
+        ST.STYLES.forEach((st) => ST.THEMES.forEach((th) => assert.ok(ST.memoryOf(ART, st, th) <= cfg.memoryBudgetBytes, st + ' ' + th)));
+    }],
 ];

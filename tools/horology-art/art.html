@@ -6,7 +6,10 @@ const c=document.getElementById('cv');let g=c.getContext('2d');
 let SEED=0x5eed1e;const rnd=()=>{SEED|=0;SEED=SEED+0x6D2B79F5|0;let t=Math.imul(SEED^SEED>>>15,1|SEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=Math.PI/180,F='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 const CX=960,CY=345,LX=382,LY=432,RX=1542,RY=432;
+// window.LOOK: 'watch' (default) or 'bmw' (orange-red needles, red zone, brushed aluminium plate, steel caps, lit scale lines)
+const BMW=()=>window.LOOK==='bmw';
 const RED='#e2402e',ORG='#e8742c',WH='#eef0f2',GR='#b9bec5',DG='#7d838b';
+let ZONE=ORG; // the revs' red zone: orange on the watch look, red on the BMW look
 const ang=(v,mn,mx,a0,a1)=>(a0+(a1-a0)*Math.max(0,Math.min(1,(v-mn)/(mx-mn))))*R;
 function circ(x,y,r){g.beginPath();g.arc(x,y,r,0,7)}
 function lin(x0,y0,x1,y1,st){const k=g.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,c])=>k.addColorStop(o,c));return k}
@@ -57,7 +60,7 @@ function wheel(x,y,r,teeth,rot,spokes,col){g.save();g.translate(x,y);g.rotate(ro
  g.strokeStyle='rgba(255,255,255,0.25)';g.lineWidth=0.8;g.stroke();
  g.fillStyle=lin(-r,-r,r,r,[[0,col[0]],[1,col[2]]]);for(let i=0;i<spokes;i++){g.save();g.rotate(i*Math.PI*2/spokes);g.beginPath();g.moveTo(r*0.16,-r*0.07);g.quadraticCurveTo(r*0.45,-r*0.16,rim+1,-r*0.09);g.lineTo(rim+1,r*0.09);g.quadraticCurveTo(r*0.45,r*0.02,r*0.16,r*0.07);g.closePath();g.fill();g.restore()}
  circ(0,0,r*0.22);g.fill();g.restore()}
-function jewel(x,y,r){circ(x,y,r+2.5);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();const k=g.createRadialGradient(x-r*0.35,y-r*0.35,0,x,y,r);k.addColorStop(0,'#f6a6d6');k.addColorStop(0.45,'#b8307c');k.addColorStop(1,'#5a1038');circ(x,y,r);g.fillStyle=k;g.fill();circ(x-r*0.35,y-r*0.35,r*0.25);g.fillStyle='rgba(255,255,255,0.8)';g.fill()}
+function jewelS(x,y,r){circ(x,y,r+2.5);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();const k=g.createRadialGradient(x-r*0.35,y-r*0.35,0,x,y,r);k.addColorStop(0,'#f6a6d6');k.addColorStop(0.45,'#b8307c');k.addColorStop(1,'#5a1038');circ(x,y,r);g.fillStyle=k;g.fill();circ(x-r*0.35,y-r*0.35,r*0.25);g.fillStyle='rgba(255,255,255,0.8)';g.fill()}
 function bridgePlate(x0,y0,x1,y1,w){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);g.save();g.translate(x0,y0);g.rotate(a);g.beginPath();g.moveTo(0,-w);g.quadraticCurveTo(L*0.5,-w*0.45,L,-w*0.75);g.lineTo(L,w*0.75);g.quadraticCurveTo(L*0.5,w*0.45,0,w);g.arc(0,0,w,Math.PI/2,Math.PI*1.5);g.closePath();
  g.shadowColor='rgba(0,0,0,0.85)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle=lin(0,-w,0,w,[[0,'#5a6067'],[0.5,'#3a3f45'],[1,'#25292d']]);g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=1;g.stroke();g.restore()}
 function movement(t){const C1=['#c9cdd2','#878e96','#4d5359'],C2=['#9aa1a8','#666d75','#3b4046'];
@@ -72,14 +75,14 @@ function movement(t){const C1=['#c9cdd2','#878e96','#4d5359'],C2=['#9aa1a8','#66
 function facet(pts,lite,dark){ /* ridge along the hand's axis */ // a faceted steel piece: left of the ridge light, right of it dark
  g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=lin(0,-11,0,11,[[0,lite],[0.49,'#e9ecef'],[0.51,'#8e959c'],[1,dark]]);g.fill()}
 function poly(pts){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}
-function speedHand(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
+function speedHandS(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
  // one plain, flat polished baton with a chamfered end
  const w=7,P=[[-16,-w],[len-7,-w],[len,-2.5],[len,2.5],[len-7,w],[-16,w]];
  poly(P);g.fillStyle=lin(0,-w,0,w,[[0,'#f3f5f7'],[0.5,'#d5d9dd'],[1,'#a4abb1']]);g.fill();g.shadowColor='transparent';
  g.strokeStyle='rgba(30,33,37,0.55)';g.lineWidth=0.8;poly(P);g.stroke();
  g.strokeStyle='rgba(255,255,255,0.7)';g.lineWidth=0.8;g.beginPath();g.moveTo(-14,-w+0.8);g.lineTo(len-7.5,-w+0.8);g.stroke();
  g.restore()}
-function rpmHand(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
+function rpmHandS(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
  // open skeleton shaft, a long bright arrow tip, and a shorter arrow behind the hub as counterweight
  const S=[[-len*0.1,-3.4],[len*0.6,-3.4],[len*0.6,3.4],[-len*0.1,3.4]];
  const H=[[len*0.56,-6.2],[len*0.86,-6.2],[len,0],[len*0.86,6.2],[len*0.56,6.2]];
@@ -106,7 +109,9 @@ function plate(){
  g.bezierCurveTo(CX-260,CY+330,LX+150,LY+254,LX+30,LY+258);
  g.bezierCurveTo(LX-110,LY+262,LX-225,LY+190,LX-235,LY+40);
  g.closePath();
- g.shadowColor='rgba(0,0,0,0.9)';g.shadowBlur=30;g.fillStyle=lin(0,20,0,700,[[0,'#f1f3f5'],[0.12,'#d3d7dc'],[0.35,'#9ba2aa'],[0.55,'#cfd3d8'],[0.75,'#80878f'],[1,'#b4bac0']]);g.fill();g.shadowColor='transparent';
+ g.shadowColor='rgba(0,0,0,0.9)';g.shadowBlur=30;
+ if(BMW()){g.fillStyle=lin(0,20,0,700,[[0,'#b9bec4'],[0.2,'#8d939a'],[0.5,'#6c7279'],[0.8,'#80868d'],[1,'#5d6369']]);g.fill();g.shadowColor='transparent';g.save();g.clip();g.lineWidth=1;for(let yy=0;yy<720;yy+=1.6){g.strokeStyle=(yy*5|0)%3?'rgba(255,255,255,0.045)':'rgba(0,0,0,0.06)';g.beginPath();g.moveTo(0,yy);g.lineTo(1920,yy);g.stroke()}g.restore()}
+ else{g.fillStyle=lin(0,20,0,700,[[0,'#f1f3f5'],[0.12,'#d3d7dc'],[0.35,'#9ba2aa'],[0.55,'#cfd3d8'],[0.75,'#80878f'],[1,'#b4bac0']]);g.fill()}g.shadowColor='transparent';
  g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.85)';g.stroke();g.restore();
  g.save();g.globalCompositeOperation='overlay';const hl=g.createRadialGradient(CX,60,20,CX,200,700);hl.addColorStop(0,'rgba(255,255,255,0.35)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(0,0,1920,720);g.restore();
  // triangular windows
@@ -117,7 +122,7 @@ function plate(){
 }
 function lug(d,n){ // screw (and the 0 / max numeral) on one of the ring's lugs
  const sr=200;screw(CX+Math.cos(d*R)*sr,CY+Math.sin(d*R)*sr,8,0.6);
- if(n){const x=CX+Math.cos(d*R)*164.5,y=CY+Math.sin(d*R)*164.5,c=n==='0'?'rgba(248,249,250,0.95)':ORG;txt(n,x+0.8,y+1,27,'rgba(110,116,123,0.5)',500);txt(n,x,y,27,c,500)}}
+ if(n){const x=CX+Math.cos(d*R)*164.5,y=CY+Math.sin(d*R)*164.5,c=n==='0'?'rgba(248,249,250,0.95)':ZONE;txt(n,x+0.8,y+1,27,'rgba(110,116,123,0.5)',500);txt(n,x,y,27,c,500)}}
 function centre(sp,rpm,gear,mode){
  const t=0; // the wheels stand still in v1
  // proportions taken off the original, scaled to the 318 px dial: numerals 0.86, index track 0.67-0.75, floor, chapter ring 0.45-0.58
@@ -186,8 +191,8 @@ function centre(sp,rpm,gear,mode){
   g.save();shape();g.clip();g.lineWidth=1;for(let q=RI;q<r1+20;q+=1.2){g.strokeStyle=(q*7|0)%3?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.035)';circ(CX,CY,q);g.stroke()}
    g.lineWidth=2;g.strokeStyle='rgba(255,255,255,0.35)';g.beginPath();g.arc(CX,CY,RO-0.5,0,T2);g.stroke();g.restore();
   ring(CX,CY,RI,RI+1.5,'rgba(0,0,0,0.45)');}
- for(let v=1;v<=7;v++){const a=rA(v),x=CX+Math.cos(a)*RM,y=CY+Math.sin(a)*RM;if(v>=7)txt(String(v),x,y,27,ORG,500);else{txt(String(v),x+0.8,y+1,27,'rgba(110,116,123,0.5)',500);txt(String(v),x,y,27,'rgba(248,249,250,0.9)',500)}}
- g.strokeStyle=ORG;g.lineWidth=3.5;g.beginPath();g.arc(CX,CY,RI+5,rA(6.5),rA(8));g.stroke();
+ for(let v=1;v<=7;v++){const a=rA(v),x=CX+Math.cos(a)*RM,y=CY+Math.sin(a)*RM;if(v>=7)txt(String(v),x,y,27,ZONE,500);else{txt(String(v),x+0.8,y+1,27,'rgba(110,116,123,0.5)',500);txt(String(v),x,y,27,'rgba(248,249,250,0.9)',500)}}
+ g.strokeStyle=ZONE;g.lineWidth=3.5;g.beginPath();g.arc(CX,CY,RI+5,rA(6.5),rA(8));g.stroke();
  {const lab='RPM × 1000';g.save();g.font='600 13px '+F;const ws=[...lab].map(ch=>g.measureText(ch).width+1.8),tot=ws.reduce((p,q)=>p+q,0);let b=Math.PI/2+tot/2/RM;[...lab].forEach((ch,i)=>{const m=b-ws[i]/2/RM;g.save();g.translate(CX+Math.cos(m)*RM,CY+Math.sin(m)*RM);g.rotate(m-Math.PI/2);txt(ch,0.6,0.8,13,'rgba(70,75,80,0.45)',600);txt(ch,0,0,13,'rgba(250,251,252,0.85)',600);g.restore();b-=ws[i]/RM});g.restore();}
  [[-135,''],[-45,''],[45,'8'],[135,'0']].forEach(([d,n])=>lug(d,n));
  glare(CX,CY,318);
@@ -198,7 +203,7 @@ function arcLabel(x,y,r,lab,fs,col,c=Math.PI/2){g.save();g.translate(x,y);g.font
  [...lab].forEach((ch,i)=>{a-=ws[i]/2/r;g.save();g.rotate(a);g.translate(r,0);g.rotate(-Math.PI/2);txt(ch,0,0,fs,col,600);g.restore();a-=ws[i]/2/r});g.restore()}
 function darkScrew(x,y,r){g.save();g.shadowColor='rgba(0,0,0,0.7)';g.shadowBlur=3;g.shadowOffsetY=1;circ(x,y,r);g.fillStyle=lin(x,y-r,x,y+r,[[0,'#4a4f55'],[1,'#1d2024']]);g.fill();g.restore();
  circ(x,y,r-1.5);g.strokeStyle='rgba(0,0,0,0.6)';g.lineWidth=1;g.stroke();circ(x,y,r*0.35);g.fillStyle='#16181b';g.fill()}
-function subHand(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.8)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=3;
+function subHandS(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.8)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=3;
  poly([[-tail,-2.6],[len-6,-2],[len,0],[len-6,2],[-tail,2.6]]);g.fillStyle=lin(0,-2.6,0,2.6,[[0,'#ffffff'],[0.5,'#eef0f2'],[1,'#b9bec4']]);g.fill();g.restore();
  circ(x,y,6.5);g.fillStyle=lin(x,y-6.5,x,y+6.5,[[0,'#5a6066'],[1,'#25282c']]);g.fill();circ(x,y,2.6);g.fillStyle='#9aa1a8';g.fill()}
 function sub(x,y,r,k,v1,v2){
@@ -295,19 +300,27 @@ const b64=(u8)=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCo
 const FACES=[['400 76px '+F],['500 28px '+F],['600 13px '+F],['500 27px '+F],['600 21px '+F],['500 15px '+F],['400 18px '+F]];
 async function fontsReady(){for(const f of FACES){await document.fonts.load(f[0]);if(!document.fonts.check(f[0].replace(F,'"Barlow Semi Condensed"')))throw new Error('font not loaded: '+f[0])}}
 // the static background: everything but the hands, the hubs, the speed digits and the gear
-function drawBg(){g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,1920,720);plate();centre(0,0,'','');left(0,0,0,0);right(0,0)}
+// window.STYLE: 'plate' (default) the dials set in the steel plate; 'black' the round dials alone on the panel's dark (15: the LCD shows 0 as its lit backlight)
+function drawBg(){g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);const black=window.STYLE==='black';ZONE=BMW()?'#ff3b1f':ORG;g.fillStyle=black?'#0f0f0f':'#000';g.fillRect(0,0,1920,720);if(!black)plate();centre(0,0,'','');left(0,0,0,0);right(0,0);
+ if(BMW()){glow(CX,CY,212,128,412);glow(RX,RY,149,0,360)}}
 // the hands, flat at angle 0 pointing right, no shadow: kind -> its draw call, reach and screen-space shadow
-const HANDS=[
+const handsDef=()=>BMW()?[
+ {name:'speedC',fn:(x,y)=>speedHand(x,y,0,236),tail:30,len:236,hw:7.2,sigma:5,off:[3,6],alpha:0.75},
+ {name:'rpmC',fn:(x,y)=>rpmHand(x,y,0,178),tail:178*0.22,len:178,hw:5,sigma:5,off:[3,6],alpha:0.75},
+ {name:'powerR',fn:(x,y)=>speedHand(x,y,0,176),tail:30,len:176,hw:7.2,sigma:5,off:[3,6],alpha:0.75},
+ {name:'emotorR',fn:(x,y)=>rpmHand(x,y,0,118),tail:118*0.22,len:118,hw:5,sigma:5,off:[3,6],alpha:0.75},
+ {name:'sub',fn:(x,y)=>subHandOnly(x,y,0,54,12),tail:12,len:54,hw:2.6,sigma:3,off:[2,3],alpha:0.8},
+]:[
  {name:'speedC',fn:(x,y)=>speedHand(x,y,0,236),tail:16,len:236,hw:7,sigma:5,off:[3,6],alpha:0.75},
  {name:'rpmC',fn:(x,y)=>rpmHand(x,y,0,178),tail:178*0.33,len:178,hw:6.2,sigma:5,off:[3,6],alpha:0.75},
  {name:'powerR',fn:(x,y)=>speedHand(x,y,0,176),tail:16,len:176,hw:7,sigma:5,off:[3,6],alpha:0.75},
  {name:'emotorR',fn:(x,y)=>rpmHand(x,y,0,118),tail:118*0.33,len:118,hw:6.2,sigma:5,off:[3,6],alpha:0.75},
  {name:'sub',fn:(x,y)=>subHandOnly(x,y,0,54,12),tail:12,len:54,hw:2.6,sigma:3,off:[2,3],alpha:0.8},
 ];
-function subHandOnly(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);
+function subHandOnlyS(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);
  poly([[-tail,-2.6],[len-6,-2],[len,0],[len-6,2],[-tail,2.6]]);g.fillStyle=lin(0,-2.6,0,2.6,[[0,'#ffffff'],[0.5,'#eef0f2'],[1,'#b9bec4']]);g.fill();g.restore()}
 function handAtlas(){
- const cells=[];let W=0,H=0;
+ const HANDS=handsDef(),cells=[];let W=0,H=0;
  HANDS.forEach(k=>{const M=Math.ceil(3*k.sigma)+Math.max(...k.off.map(Math.abs))+2,w=Math.ceil(k.tail+k.len+2*M),h=2*Math.ceil(k.hw+M);
   cells.push({name:k.name,x:0,y:H,w,h,ox:M+Math.ceil(k.tail),oy:h/2,off:k.off});W=Math.max(W,w);H+=h});
  const out=new Uint8Array(W*H*4);
@@ -333,8 +346,10 @@ function glyphAtlas(){
  const a=q.getImageData(0,0,W,H).data,out=new Uint8Array(W*H);for(let i=0;i<W*H;i++)out[i]=a[i*4+3];
  const cells={};items.forEach(it=>{cells[it.key]={x:it.x,y:it.y,w:it.w,h:it.h,ox:it.ox,oy:it.oy,adv:Math.round(it.adv*100)/100}});
  return {w:W,h:H,cells,data:b64(out),speed:{cx:CX+2,cy:CY+236},gear:{cx:CX-136,cy:CY+238}}}
-window.makeArt=async()=>{await fontsReady();drawBg();const bg=b64(new Uint8Array(g.getImageData(0,0,1920,720).data.buffer));
- return {bg,hands:handAtlas(),glyphs:glyphAtlas(),dials:{CX,CY,LX,LY,RX,RY}}};
+window.makeArt=async()=>{await fontsReady();const grab=(st)=>{window.STYLE=st;drawBg();return b64(new Uint8Array(g.getImageData(0,0,1920,720).data.buffer))};
+ const look=(l)=>{window.LOOK=l;const r={bg:grab('plate'),bgBlack:grab('black'),hands:handAtlas()};window.LOOK='watch';window.STYLE='plate';return r};
+ const w=look('watch'),b=look('bmw');
+ return {bg:w.bg,bgBlack:w.bgBlack,hands:w.hands,bmw:b,glyphs:glyphAtlas(),dials:{CX,CY,LX,LY,RX,RY}}};
 // the whole cluster at given values, drawn the canvas way (docs pictures, made from this repo's own code)
 window.preview=async(sp,rpm,gear,oil,cool,hv,fuel,pw,pe)=>{await fontsReady();drawBg();
  const hub=(x,y,r,ri,rc)=>{circ(x,y,r);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();g.strokeStyle='rgba(0,0,0,0.5)';g.lineWidth=1;g.stroke();circ(x,y,ri);g.fillStyle='#1c1f22';g.fill();circ(x,y,rc);g.fillStyle='#c9ced3';g.fill()};
@@ -345,4 +360,30 @@ window.preview=async(sp,rpm,gear,oil,cool,hv,fuel,pw,pe)=>{await fontsReady();dr
  subHand(S[1][0],S[1][1],ang(hv,0,100,135,405),54,12);subHand(S[2][0],S[2][1],ang(fuel,0,100,135,405),54,12);
  const ea=(v)=>v>=0?ang(v,0,80,153,387):(153+Math.max(-30,v)*1.8)*R;
  rpmHand(RX,RY,ea(pe),118);speedHand(RX,RY,ang(pw,0,300,130,410),176);hub(RX,RY,15,8.5,4);return true};
+
+// ---- the BMW look: orange-red needles, steel caps with a hex socket instead of jewels, lit scale lines ----
+const NEEDLE=[[0,'#ff8a5c'],[0.45,'#ff4a1c'],[0.55,'#e0360f'],[1,'#a82408']];
+function jewelB(x,y,r){circ(x,y,r+2.5);g.fillStyle=steel(x-r,y-r,x+r,y+r);g.fill();circ(x,y,r);g.fillStyle=lin(x,y-r,x,y+r,[[0,'#eef1f4'],[1,'#7d848c']]);g.fill();
+ g.save();g.translate(x,y);g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;g.lineTo(Math.cos(a)*r*0.45,Math.sin(a)*r*0.45)}g.closePath();g.fillStyle='#2a2e33';g.fill();g.restore()}
+function speedHandB(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
+ const w=6,P=[[-30,-w*1.2],[len-30,-w*0.7],[len,-1.6],[len,1.6],[len-30,w*0.7],[-30,w*1.2]];
+ poly(P);g.fillStyle=lin(0,-w,0,w,NEEDLE);g.fill();g.shadowColor='transparent';
+ g.strokeStyle='rgba(255,190,160,0.8)';g.lineWidth=0.8;g.beginPath();g.moveTo(-26,-0.3);g.lineTo(len-2,-0.3);g.stroke();
+ g.strokeStyle='rgba(60,10,0,0.6)';poly(P);g.stroke();g.restore()}
+function rpmHandB(x,y,a,len){g.save();g.translate(x,y);g.rotate(a);g.shadowColor='rgba(0,0,0,0.75)';g.shadowBlur=10;g.shadowOffsetX=3;g.shadowOffsetY=6;
+ const P=[[-len*0.22,-5],[len*0.8,-3],[len,-1.2],[len,1.2],[len*0.8,3],[-len*0.22,5]];
+ poly(P);g.fillStyle=lin(0,-5,0,5,NEEDLE);g.fill();g.shadowColor='transparent';
+ g.fillStyle='#2b2f34';g.beginPath();g.rect(len*0.08,-1.2,len*0.45,2.4);g.fill();
+ g.strokeStyle='rgba(60,10,0,0.6)';g.lineWidth=0.8;poly(P);g.stroke();g.restore()}
+function subHandOnlyB(x,y,a,len,tail){g.save();g.translate(x,y);g.rotate(a);
+ poly([[-tail,-2.6],[len-6,-1.8],[len,0],[len-6,1.8],[-tail,2.6]]);g.fillStyle=lin(0,-2.6,0,2.6,NEEDLE);g.fill();g.restore()}
+function subHandB(x,y,a,len,tail){g.save();g.shadowColor='rgba(0,0,0,0.8)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=3;subHandOnlyB(x,y,a,len,tail);g.restore();
+ circ(x,y,6.5);g.fillStyle=lin(x,y-6.5,x,y+6.5,[[0,'#5a6066'],[1,'#25282c']]);g.fill();circ(x,y,2.6);g.fillStyle='#9aa1a8';g.fill()}
+/** A thin lit line inside a scale from a0 to a1 degrees (the centre dial's skips the speed display at the bottom). */
+function glow(x,y,r,a0,a1){g.save();g.shadowColor='rgba(255,70,30,0.9)';g.shadowBlur=8;g.strokeStyle='rgba(255,90,40,0.85)';g.lineWidth=1.4;g.beginPath();g.arc(x,y,r,a0*R,a1*R);g.stroke();g.restore()}
+function jewel(...a){return BMW()?jewelB(...a):jewelS(...a)}
+function speedHand(...a){return BMW()?speedHandB(...a):speedHandS(...a)}
+function rpmHand(...a){return BMW()?rpmHandB(...a):rpmHandS(...a)}
+function subHand(...a){return BMW()?subHandB(...a):subHandS(...a)}
+function subHandOnly(...a){return BMW()?subHandOnlyB(...a):subHandOnlyS(...a)}
 </script>

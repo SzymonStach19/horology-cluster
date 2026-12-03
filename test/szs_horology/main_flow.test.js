@@ -630,4 +630,24 @@ module.exports = [
         assert.ok(Number(re.exec(l)[1]) > 0, l);
         await r.done();
     }],
+    ['Look > Background: Black while shown rebuilds the cover with the black pair (bgYk, bgCk) on a new connection and shows it', async () => {
+        const r = await shownApp({});
+        const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
+        assert.ok(/> pixels bgY \(/.test(diag()) && !/> pixels bgYk /.test(diag()));
+        const before = mine(r)[0].conn;
+        r.settings.set('background', 'black');
+        await until(() => /> pixels bgYk \(/.test(diag()) && /> pixels bgCk \(/.test(diag()), 6000, 'the black pair uploaded');
+        await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again on the new connection');
+        assert.ok(r.lines.some((l) => /look changed/.test(l)) || /look changed/.test(diag()), 'the reason logged');
+        await r.done();
+    }],
+    ['Look > Style: BMW while shown rebuilds the cover with the BMW background and needles (bgYb, handsB)', async () => {
+        const r = await shownApp({});
+        const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
+        const before = mine(r)[0].conn;
+        r.settings.set('theme', 'bmw');
+        await until(() => /> pixels bgYb \(/.test(diag()) && /> pixels handsB \(/.test(diag()), 6000, 'the BMW art uploaded');
+        await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again');
+        await r.done();
+    }],
 ];
