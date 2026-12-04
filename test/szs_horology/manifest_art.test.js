@@ -26,7 +26,7 @@ module.exports = [
         assert.ok(st.steps.every((x) => typeof st.labels[String(x)] === 'string'), 'every step has a label');
     }],
     ['app.json: id, title, version, its own logging id; installs with the cover off, Sport and above; no M view, unit or tach settings', () => {
-        assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.loggingId], ['szs_horology', 'Horology Cluster', '0.2.0', 'OAHC']);
+        assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.loggingId], ['szs_horology', 'Horology Cluster', '0.2.2', 'OAHC']);
         assert.ok(['OAT0', 'OAEG', 'OAEQ', 'OAH7'].indexOf(SPEC.loggingId) < 0, 'not a sibling app\'s logging id');
         assert.strictEqual(item('coverOn').default, false);
         assert.strictEqual(item('whenToShow').default, 'sport');

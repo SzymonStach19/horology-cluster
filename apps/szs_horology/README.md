@@ -1,4 +1,4 @@
-# Horology Cluster (`szs_horology`) 0.2.0
+# Horology Cluster (`szs_horology`) 0.2.2
 
 A watchmaker's cover over the instrument cluster, drawn by the cluster-render service on its `panel` target
 (1920 x 720): steel cases, guilloche dials, exposed gear wheels and hands with their shadows. Two centre dials side by
@@ -33,7 +33,7 @@ memory as cluster-render counts it (budget 5 MiB of its 16 MiB):
 The shader (`shader.js`, `dialsFs`) turns the background back into RGB, turns each pixel into each hand's frame to
 sample its sprite (its shadow offset on screen), draws the hub caps analytically and the live text as nine glyph quads
 (three speed digits, four revs digits, the gear, the drive mode). The layout comes from art.json (`dials.lay`: the
-centre dials at scale 0.84, the corner dials at 0.76). Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil,
+centre dials at scale 0.74, the corner dials at 0.76; 0.2.2: set low and clear of the two boxes BMW draws over the panel in Ready, by the revs dial and the gear at the bottom). Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil,
 coolant, charge, fuel) as angles in radians, `u_q[9]` (each quad's spot on the panel and its slot in the atlas; x under
 0: unused), `u_misc` (brightness), `u_alive`: 13 vectors, 4 samplers. An angle under -50 draws no hand. The
 output is never under 15 (the LCD shows 0 as its lit backlight).

@@ -31,7 +31,7 @@ const QUADS = 9;
 /** The quads' glyph classes in order: three speed digits, four revs digits, the gear, the drive mode. */
 const QCLASS = ['s', 's', 's', 's', 's', 's', 's', 'g', 'm'];
 /** The layout when there is no art (its shape only): see tools/horology-art/art.html LAY. */
-const LAY0 = { s: 0.86, sp: [668, 360], rv: [1252, 360], k: 0.8, l: [192, 392], r: [1728, 392] };
+const LAY0 = { s: 0.74, sp: [600, 453], rv: [1130, 453], k: 0.76, l: [190, 535], r: [1745, 535] };
 /** The steel gradient of the art's steel() as GLSL stops. */
 const STEEL = [[0, '#f3f5f7'], [0.18, '#c3c8ce'], [0.42, '#8e959d'], [0.6, '#d9dde1'], [0.82, '#9aa1a9'], [1, '#e4e7ea']];
 const rgb = (hex) => [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) / 255 * 10000) / 10000);

@@ -9,7 +9,7 @@ const R=Math.PI/180,F='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif';
 const CX=960,CY=345,LX=382,LY=432,RX=1542,RY=432;
 // the layout: each piece is drawn at its own coordinates above (the centre dial at CX,CY, the left combo at LX,LY, the power dial at
 // RX,RY) and placed on the panel scaled: two centre dials side by side (speed left, revs right), the two combo dials in the corners
-const LAY={s:0.84,sp:[664,360],rv:[1256,360],k:0.76,l:[190,436],r:[1730,436]};
+const LAY={s:0.74,sp:[600,453],rv:[1130,453],k:0.76,l:[190,535],r:[1745,535]};
 function place(x0,y0,s,tx,ty,fn){g.save();g.translate(tx,ty);g.scale(s,s);g.translate(-x0,-y0);fn();g.restore()}
 const onSpeed=(fn)=>place(CX,CY,LAY.s,LAY.sp[0],LAY.sp[1],fn),onRevs=(fn)=>place(CX,CY,LAY.s,LAY.rv[0],LAY.rv[1],fn);
 const onLeft=(fn)=>place(LX,LY,LAY.k,LAY.l[0],LAY.l[1],fn),onRight=(fn)=>place(RX,RY,LAY.k,LAY.r[0],LAY.r[1],fn);
@@ -304,7 +304,8 @@ const FACES=[['400 76px '+F],['500 28px '+F],['400 60px '+F],['500 22px '+F],['6
 // the M logo, bottom centre between the two centre dials, its bottom 78 px above the dials' collars
 let MLOGO=null;
 async function logoReady(){if(MLOGO)return;const im=new Image();im.src=window.MLOGO_SRC;await im.decode();MLOGO=im}
-function mLogo(){const h=34,w=h*MLOGO.width/MLOGO.height,x=960-w/2,y=LAY.sp[1]+330*LAY.s+13-h-78;
+// the logo in the gap between the two centre dials, low down (the dials nearly touch above their middle)
+function mLogo(){const h=34,w=h*MLOGO.width/MLOGO.height,x=(LAY.sp[0]+LAY.rv[0])/2-w/2,y=LAY.sp[1]+0.78*(330*LAY.s+13)-h/2;
  g.save();g.shadowColor='rgba(0,0,0,0.8)';g.shadowBlur=6;g.shadowOffsetY=2;g.drawImage(MLOGO,x,y,w,h);g.restore()}
 async function fontsReady(){await logoReady();for(const f of FACES){await document.fonts.load(f[0]);if(!document.fonts.check(f[0].replace(F,'"Barlow Semi Condensed"')))throw new Error('font not loaded: '+f[0])}}
 // the static background: everything but the hands, the hubs, the speed digits and the gear
