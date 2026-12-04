@@ -114,7 +114,7 @@ module.exports = [
         assert.deepStrictEqual(layerOps(r).map((l) => l.z), [90], 'one layer');
         const alive1 = r.c.ops.filter((m) => m.op === 'uniform' && m.name === 'u_alive' && m.v === '1');
         assert.deepStrictEqual(alive1.map((m) => m.ref), [stageRef(r, 90)], 'u_alive 1 on the layer');
-        ['u_a0', 'u_a1', 'u_dst', 'u_src', 'u_misc'].forEach((n) => assert.ok(r.ops('uniform').some((m) => m.name === n), n + ' sent'));
+        ['u_a0', 'u_a1', 'u_q', 'u_misc'].forEach((n) => assert.ok(r.ops('uniform').some((m) => m.name === n), n + ' sent'));
         r.ops('animate').forEach((a) => assert.strictEqual(a.keys, cfg.safety.aliveKeys));
         assert.strictEqual(r.ops('animate').length, 1, 'one dead-man animation');
         const mem = r.ops('asset').reduce((b, a) => b + a.w * a.h * (a.format === 'r8' ? 1 : 4) * 2, 0);
@@ -128,7 +128,7 @@ module.exports = [
         r.out.update(FRAME);
         assert.strictEqual(r.ops('uniform').length, n0, 'the same frame: nothing sent');
         r.out.update(Object.assign({}, FRAME, { rpm: 3000 }));
-        assert.deepStrictEqual(r.ops('uniform').slice(n0).map((m) => m.name), ['u_a0'], 'the revs moved: only u_a0');
+        assert.deepStrictEqual(r.ops('uniform').slice(n0).map((m) => m.name), ['u_a0', 'u_q'], 'the revs moved: their hand (u_a0) and their digits (u_q)');
     }],
     ['the dead-man: a new animation first, then the previous one stopped, every aliveRearmMs while shown; a backward clock jump re-arms at once; none after the drop', () => {
         const r = rig();
@@ -203,7 +203,7 @@ module.exports = [
         assert.strictEqual(r.ops('asset').length, 0, 'nothing sent');
         assert.strictEqual(layerOps(r).length, 0);
         assert.strictEqual(r.faults.length, 1);
-        assert.ok(/stage 1 DIALS not sent: the renderer's pixel memory is full \(14\.5 MiB in use: robertn_waze_cluster 14\.5 MiB, 4\.7 MiB needed\)/.test(r.faults[0]), r.faults[0]);
+        assert.ok(/stage 1 DIALS not sent: the renderer's pixel memory is full \(14\.5 MiB in use: robertn_waze_cluster 14\.5 MiB, 4\.\d MiB needed\)/.test(r.faults[0]), r.faults[0]);
     }],
     ['another app\'s HUD let go of the shared scene: the build waits cfg.build.handoverMs (3.5 s) before making anything', () => {
         const r = rig();

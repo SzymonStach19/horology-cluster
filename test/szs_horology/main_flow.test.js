@@ -603,7 +603,7 @@ module.exports = [
     ['gear: a new gear (DataPowerTrain2 _4, statusGearboxDrive D + G6, P) changes the gear quad; the raw gearbox values logged', async () => {
         const r = await shownApp({});
         const ST = require(path.join(APP, 'stages.js')), ART = require(path.join(APP, 'art/art.json'));
-        const gearSrc = () => { const m = r.msgs.filter((x) => x.op === 'uniform' && x.name === 'u_src').pop(); return m ? m.v.split(' ').map(Number).slice(12, 14).join() : ''; };
+        const gearSrc = () => { const m = r.msgs.filter((x) => x.op === 'uniform' && x.name === 'u_q').pop(); return m ? m.v.split(' ').map(Number).slice(30, 32).join() : ''; };   // quad 7: the gear
         const want = (g) => { const c = ART.glyphs.cells['g' + g]; return c.x + ',' + c.y; };
         r.feed(I.VI, 'DataPowerTrain2', { statusGearSelectionDrive: '_4' });
         r.rpm(2000);
@@ -618,7 +618,7 @@ module.exports = [
         assert.ok(r.lines.indexOf('gearbox: ' + JSON.stringify(gb)) >= 0, r.lines.filter((l) => /gear/.test(l)).join('\n'));
         r.feed(I.VI, 'statusGearboxDrive', gb);
         assert.strictEqual(r.lines.filter((l) => l === 'gearbox: ' + JSON.stringify(gb)).length, 1, 'each distinct value once');
-        assert.ok(ST.textQuads(ART.glyphs, { gear: 'D6' }).length === 4);
+        assert.strictEqual(ST.textQuads(ART.glyphs, { gear: 'D6' }).filter(Boolean).length, 8, '--- ---- and the gear');
         await r.done();
     }],
     ['the log: every statsLogMs the rpm path line (notified, poll, sample->send, socket blocked)', async () => {

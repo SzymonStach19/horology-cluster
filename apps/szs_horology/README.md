@@ -1,10 +1,12 @@
-# Horology Cluster (`szs_horology`) 0.1.2
+# Horology Cluster (`szs_horology`) 0.2.0
 
 A watchmaker's cover over the instrument cluster, drawn by the cluster-render service on its `panel` target
-(1920 x 720): steel cases, guilloche dials, exposed gear wheels and hands with their shadows. The centre dial carries
-the speed (0 to 260 km/h, with the speed and gear in figures) and the revs (0 to 8,000 rpm); the right dial the
-engine's power (0 to 300 kW) and the e-motor ring (0 to 80 drive, to -30 recuperation); three small dials on the left
-oil and coolant (50 to 130 C), the HV charge and the fuel (0 to 100 %). Built for an X5 xDrive45e (G05, PHEV).
+(1920 x 720): steel cases, guilloche dials, exposed gear wheels and hands with their shadows. Two centre dials side by
+side: the speed on the left (0 to 260 km/h, the speed and gear in figures) and the revs on the right (0 to 8,000 rpm,
+the revs to the nearest 10 and the drive mode in figures); in the right corner the engine's power (0 to 300 kW) with
+the e-motor ring (0 to 80 drive, to -30 recuperation); in the left corner three small dials: oil and coolant (50 to
+130 C), the HV charge and the fuel (0 to 100 %). The M logo sits at the bottom between the centre dials. Built for an
+X5 xDrive45e (G05, PHEV).
 **Off when installed.** It covers the real speedometer, so it only shows while every guard holds, and drops at once
 when one fails.
 
@@ -14,7 +16,7 @@ on the X5 45e. The wheels stand still in this version. Metric scales only.
 
 ## How it draws
 
-One opaque effect layer over the whole panel (content z 90, never exclusive), four assets (art.json holds fifteen: three styles x two backgrounds, two sets of hands), 4,887,456 bytes of renderer
+One opaque effect layer over the whole panel (content z 90, never exclusive), four assets (art.json holds fifteen: three styles x two backgrounds, two sets of hands), 4,745,120 bytes of renderer
 memory as cluster-render counts it (budget 5 MiB of its 16 MiB):
 
 | Asset | Format | What |
@@ -25,13 +27,15 @@ memory as cluster-render counts it (budget 5 MiB of its 16 MiB):
 | bgYb, bgCb, bgYbk, bgCbk | as bgY, bgC | the BMW style's plate and black backgrounds |
 | bgYd, bgCd, bgYdk, bgCdk | as bgY, bgC | the Dark style's plate and black backgrounds |
 | handsB | rgba8 | the BMW and Dark styles' needles (their luma, tinted by the shader's TINT: orange-red, or red for Dark) |
-| hands | rgba8 | the hands drawn flat at angle 0: luma x coverage, coverage, the blurred shadow |
-| glyphs | r8 | the speed digits and the gear labels |
+| hands | rgba8 | the hands drawn flat at angle 0 at their scale on the panel: luma x coverage, coverage, the blurred shadow |
+| glyphs | r8 | the digits, the gear labels and the drive-mode words, each class in slots of one size |
 
 The shader (`shader.js`, `dialsFs`) turns the background back into RGB, turns each pixel into each hand's frame to
-sample its sprite (its shadow offset on screen), draws the hub caps analytically and the speed digits and gear as four
-glyph quads. Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil, coolant, charge, fuel) as angles in radians,
-`u_dst[4]`, `u_src[4]`, `u_misc` (brightness), `u_alive`: 12 vectors, 4 samplers. An angle under -50 draws no hand. The
+sample its sprite (its shadow offset on screen), draws the hub caps analytically and the live text as nine glyph quads
+(three speed digits, four revs digits, the gear, the drive mode). The layout comes from art.json (`dials.lay`: the
+centre dials at scale 0.84, the corner dials at 0.76). Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil,
+coolant, charge, fuel) as angles in radians, `u_q[9]` (each quad's spot on the panel and its slot in the atlas; x under
+0: unused), `u_misc` (brightness), `u_alive`: 13 vectors, 4 samplers. An angle under -50 draws no hand. The
 output is never under 15 (the LCD shows 0 as its lit backlight).
 
 The art comes from `tools/horology-art/art.html` through `tools/horology-art/make-art.mjs` (headless Chromium, needs
@@ -42,7 +46,7 @@ the network for Barlow Semi Condensed from Google Fonts; seeded, so the same sou
 | Page | What |
 |---|---|
 | Home | **Cover the cluster** On/Off (default Off); **When to show**: Sport and above (default), Sport+ only, Sport Individual only, Always; why the cover is off right now and the signals it reads |
-| Look | **Style**: Watch (default) or BMW (orange-red needles tinted in the shader, a red zone, brushed aluminium, steel caps, lit scale lines; no BMW marks) or Dark (the same pieces in dark gunmetal, red needles and zone, blue lit lines and caps); **Background**: Steel plate (default) or Black (the round dials alone on the panel's dark 15; changing it rebuilds the cover on a new connection); Brightness; Night dim |
+| Look | **Style**: Watch (default) or BMW (orange-red needles tinted in the shader, a red zone, brushed aluminium, steel caps, lit scale lines; no BMW marks) or Dark (the same pieces in dark gunmetal, red needles and zone, blue lit lines and caps); **Background**: Steel collars (default: each dial set in a polished collar with its shadow) or Black (the round dials alone on the panel's dark 15; changing it rebuilds the cover on a new connection); Brightness; Night dim |
 | Safety | **BMW popups**: Use if sent (default), Require, Ignore; **Drop the cover if the drive-mode signal is missing** (default Off); **Speed timeout** 0.5 to 3 s (default 1 s, the guard itself is always on); **Test pattern (parked)**; the guards' state, the signals and what cluster-render says |
 | About | Version, what is unproven on the car, how to remove it safely |
 

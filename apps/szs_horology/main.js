@@ -264,7 +264,7 @@ mgu.run({
                 const needleFresh = isNum(vals.needleAt) && now - vals.needleAt >= 0 && now - vals.needleAt <= cfg.hybrid.needleStaleMs;
                 return {
                     mph: kmh === null ? null : kmh / U.KM_PER_MI, rpm,      // rpm: also the KNOWN step's needle
-                    speed: kmh, gear: L.gearLabel(d.stage, d.gear),
+                    speed: kmh, gear: L.gearLabel(d.stage, d.gear), mode: carMode,     // mode: the word on the revs dial
                     oil: isNum(d.oil) ? d.oil : null, coolant: isNum(d.coolant) ? d.coolant : null,
                     charge: isNum(vals.socPct) ? vals.socPct : null,
                     fuel: isNum(vals.fuelL) && cfg.tankLitres > 0 ? Math.min(100, vals.fuelL / cfg.tankLitres * 100) : null,

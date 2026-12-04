@@ -5,12 +5,14 @@
  *
  *   horologyStages(art, cfg, style, theme)  the cover: 1 layer over the whole panel, opaque (shader.dialsFs); style
  *                            'plate' (default) or 'black' picks the background, theme 'watch' (default), 'bmw' or 'dark' the look
- *       1 DIALS  the static background (bgY luma + bgC half-resolution chroma), the speed digits and the gear (glyph
- *                quads), the eight hands (hand sprites turned in the shader, each with its shadow) and the hub caps
+ *       1 DIALS  the static background (bgY luma + bgC half-resolution chroma): two centre dials side by side (speed
+ *                left, revs right) and the combo dials in the corners; the speed and revs digits, the gear and the drive
+ *                mode (glyph quads), the eight hands (hand sprites turned in the shader, each with its shadow), the hub caps
  *   knownStages(card, cfg)   the KNOWN step: G's Dash's full-screen cluster test shape: one layer over the panel, one r8
  *                            1024 x 576 bilinear asset (card: its pixels)
  *   memoryOf(art, style, theme)  the cover's share of the renderer's pixel memory: every asset, counted twice (cluster-render)
- *   textQuads(glyphs, f)     the speed digits and the gear label as glyph quads: [{ dst: [x, y, w, h], src: [x, y, 0, 0] }]
+ *   textQuads(glyphs, f)     the live text as S.QUADS glyph quads, null where unused: 0-2 the speed digits, 3-6 the revs'
+ *                            digits, 7 the gear, 8 the drive mode; each [x, y on the panel, x, y in the atlas]
  *   angles(f)                the frame's values as the hands' angles in radians (NONE: no hand)
  * A stage: { id, name, what, rect, z, fs, assets: [{ name, format, w, h, sampling, px() }], binds: { sampler: asset },
  *   statics() -> uniforms after the bind, live(frame) -> uniforms on show and update, on(frame) -> used at all }
@@ -28,13 +30,14 @@ const isNum = (x) => typeof x === 'number' && isFinite(x);
 /** v on the scale mn..mx as an angle from a0 to a1 degrees (clamped to the scale), in radians; none -> NONE. */
 const ang = (v, mn, mx, a0, a1) => (isNum(v) ? (a0 + (a1 - a0) * clamp01((v - mn) / (mx - mn))) * DEG : NONE);
 /**
- * The scales, as printed on the art (tools/horology-art/art.html): speed 0..260 km/h, revs 0..8000 rpm, power 0..300 kW,
+ * The scales, as printed on the art (tools/horology-art/art.html): speed 0..260 km/h and revs 0..8000 rpm on the two centre
+ * dials' outer tracks (the same sweep), power 0..300 kW,
  * the e-motor ring 0..80 with its charge zone to -30, the temperatures 50..130 C (oil up the left, coolant down the
  * right), charge and fuel 0..100 %.
  */
 const SCALE = {
     speed: (v) => ang(v, 0, 260, 140, 400),
-    rpm: (v) => ang(isNum(v) ? v / 1000 : v, 0, 8, 135, 405),
+    rpm: (v) => ang(isNum(v) ? v / 1000 : v, 0, 8, 140, 400),
     power: (v) => ang(v, 0, 300, 130, 410),
     emotor: (v) => (!isNum(v) ? NONE : v >= 0 ? ang(v, 0, 80, 153, 387) : (153 + Math.max(-30, v) * 1.8) * DEG),
     oil: (v) => ang(v, 50, 130, 200, 340),
@@ -49,23 +52,28 @@ function angles(f) {
     };
 }
 
-/** The speed digits ('---' without a speed) and the gear label (glyphs: art.json's table) as quads, at most S.QUADS. */
+/**
+ * The live text (glyphs: art.json's table) as S.QUADS quads, null where unused: the speed's three digits ('---' without a
+ * speed) centred on the speed spot, the revs to the nearest 10 ('----' without them) centred on the revs spot, the gear
+ * label, the drive mode's word (none without a known mode). Each quad: [x, y on the panel, x, y of its slot in the atlas].
+ */
 function textQuads(glyphs, f) {
     const q = [];
-    if (!glyphs || !glyphs.cells) return q;
-    const C = glyphs.cells;
+    for (let i = 0; i < S.QUADS; i++) q.push(null);
+    if (!glyphs || !glyphs.cells || !glyphs.slot) return q;
+    const C = glyphs.cells, sd = glyphs.slot.s;
+    const run = (txt, spot, at) => {
+        const cells = txt.split('').map((ch) => C['s' + ch]).filter(Boolean);
+        let x = spot.cx - cells.reduce((s, c) => s + c.adv, 0) / 2;
+        cells.forEach((c, i) => { q[at + i] = [Math.round(x) - sd.ox, Math.round(spot.cy) - sd.oy, c.x, c.y]; x += c.adv; });
+    };
     const sp = isNum(f.speed) ? String(Math.min(999, Math.max(0, Math.round(f.speed)))) : '---';
-    const txt = sp.length < 3 ? '000'.slice(sp.length) + sp : sp;
-    const cells = txt.split('').map((ch) => C['s' + ch]).filter(Boolean);
-    const total = cells.reduce((s, c) => s + c.adv, 0);
-    let x = glyphs.speed.cx - total / 2;
-    cells.forEach((c) => {
-        q.push({ dst: [Math.round(x) - c.ox, Math.round(glyphs.speed.cy) - c.oy, c.w, c.h], src: [c.x, c.y, 1, 0] });
-        x += c.adv;
-    });
-    const g = C['g' + (f.gear || '-')] || C['g-'];
-    if (g) q.push({ dst: [Math.round(glyphs.gear.cx) - g.ox, Math.round(glyphs.gear.cy) - g.oy, g.w, g.h], src: [g.x, g.y, 1, 0] });
-    return q.slice(0, S.QUADS);
+    run(sp.length < 3 ? '000'.slice(sp.length) + sp : sp, glyphs.speed, 0);
+    run(isNum(f.rpm) ? String(Math.min(9990, Math.max(0, Math.round(f.rpm / 10) * 10))) : '----', glyphs.rpm, 3);
+    const label = (cell, spot, k, at) => { if (cell) q[at] = [Math.round(spot.cx) - glyphs.slot[k].ox, Math.round(spot.cy) - glyphs.slot[k].oy, cell.x, cell.y]; };
+    label(C['g' + (f.gear || '-')] || C['g-'], glyphs.gear, 'g', 7);
+    label(typeof f.mode === 'string' ? C['m' + f.mode] : null, glyphs.mode, 'm', 8);
+    return q;
 }
 
 const itemOf = (art, n) => (art.items || []).filter((x) => x.name === n)[0];
@@ -88,7 +96,7 @@ const artAsset = (art, n) => {
     return { name: n, format: it.format, w: it.w, h: it.h, sampling: it.sampling || 'nearest', px: () => pixelsOf(art, n) };
 };
 const ART_ITEMS = ['bgY', 'bgC', 'bgYk', 'bgCk', 'bgYb', 'bgCb', 'bgYbk', 'bgCbk', 'bgYd', 'bgCd', 'bgYdk', 'bgCdk', 'hands', 'handsB', 'glyphs'];
-/** Look > Background: the dials set in the steel plate, or the round dials alone on black. */
+/** Look > Background: each dial set in a polished steel collar ('plate'), or the round dials alone on black. */
 const STYLES = ['plate', 'black'];
 /** Look > Style: the watch (steel hands, orange zone, jewels), BMW (orange-red needles, red zone, brushed aluminium) or
  * dark (the BMW pieces in dark gunmetal, red needles and zone, blue lit lines and caps). */
@@ -105,13 +113,9 @@ function horologyStages(art, cfg, style, theme) {
         binds: { u_y: bg[0], u_c: bg[1], u_hands: hn, u_glyphs: 'glyphs' },
         statics: () => [],
         live: (f) => {
-            const a = angles(f), q = textQuads(art.glyphs, f), dst = [], src = [];
-            for (let i = 0; i < S.QUADS; i++) {
-                const x = q[i];
-                Array.prototype.push.apply(dst, x ? x.dst : [0, 0, 0, 0]);
-                Array.prototype.push.apply(src, x ? x.src : [0, 0, 0, 0]);
-            }
-            return [['u_a0', a.a0], ['u_a1', a.a1], ['u_dst', dst, { type: 'vec4' }], ['u_src', src, { type: 'vec4' }], ['u_misc', [level(f), 0, 0, 0]]];
+            const a = angles(f), q = [];
+            textQuads(art.glyphs, f).forEach((x) => Array.prototype.push.apply(q, x || [-1, 0, 0, 0]));
+            return [['u_a0', a.a0], ['u_a1', a.a1], ['u_q', q, { type: 'vec4' }], ['u_misc', [level(f), 0, 0, 0]]];
         },
         on: () => true,
     }];

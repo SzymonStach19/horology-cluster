@@ -26,7 +26,7 @@ module.exports = [
         assert.ok(st.steps.every((x) => typeof st.labels[String(x)] === 'string'), 'every step has a label');
     }],
     ['app.json: id, title, version, its own logging id; installs with the cover off, Sport and above; no M view, unit or tach settings', () => {
-        assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.loggingId], ['szs_horology', 'Horology Cluster', '0.1.2', 'OAHC']);
+        assert.deepStrictEqual([SPEC.id, SPEC.title, SPEC.version, SPEC.loggingId], ['szs_horology', 'Horology Cluster', '0.2.0', 'OAHC']);
         assert.ok(['OAT0', 'OAEG', 'OAEQ', 'OAH7'].indexOf(SPEC.loggingId) < 0, 'not a sibling app\'s logging id');
         assert.strictEqual(item('coverOn').default, false);
         assert.strictEqual(item('whenToShow').default, 'sport');
@@ -51,9 +51,9 @@ module.exports = [
         });
         assert.ok(ST.memoryOf(ART) <= cfg.memoryBudgetBytes, ST.memoryOf(ART) + ' > ' + cfg.memoryBudgetBytes);
     }],
-    ['hand sprites: the five hands, each cell inside the atlas, its pivot inside its cell, drawn (coverage) and with a shadow', () => {
+    ['hand sprites: the four hands (one for both centre dials), each cell inside the atlas, its pivot inside its cell, drawn (coverage) and with a shadow', () => {
         const A = ART.hands, px = ST.pixelsOf(ART, 'hands');
-        assert.deepStrictEqual(A.cells.map((c) => c.name), ['speedC', 'rpmC', 'powerR', 'emotorR', 'sub']);
+        assert.deepStrictEqual(A.cells.map((c) => c.name), ['bigC', 'powerR', 'emotorR', 'sub']);
         A.cells.forEach((c) => {
             assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= A.w && c.y + c.h <= A.h, c.name + ' inside');
             assert.ok(c.ox > 0 && c.ox < c.w && c.oy > 0 && c.oy < c.h, c.name + ' pivot');
@@ -65,12 +65,13 @@ module.exports = [
             assert.ok(px[o + 1] > 128, c.name + ': covered 30 px right of the pivot');
         });
     }],
-    ['glyphs: the digits 0-9 and a dash for the speed, every gear label; each cell inside the atlas and lit', () => {
+    ['glyphs: the digits 0-9 and a dash, every gear label, every drive-mode word; each slot inside the atlas and lit', () => {
         const G = ART.glyphs, px = ST.pixelsOf(ART, 'glyphs');
         '0123456789-'.split('').forEach((d) => assert.ok(G.cells['s' + d], 's' + d));
         ['P', 'R', 'N', 'D', '-'].concat([1, 2, 3, 4, 5, 6, 7, 8].map((g) => 'D' + g)).forEach((g) => assert.ok(G.cells['g' + g], 'g' + g));
+        ['comfort', 'sport', 'sportplus', 'sportind'].forEach((m) => assert.ok(G.cells['m' + m], 'm' + m));
         Object.keys(G.cells).forEach((k) => {
-            const c = G.cells[k];
+            const z = G.slot[k[0]], c = { x: G.cells[k].x, y: G.cells[k].y, w: z.w, h: z.h };
             assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= G.w && c.y + c.h <= G.h, k + ' inside');
             let lit = 0;
             for (let y = c.y; y < c.y + c.h; y++) for (let x = c.x; x < c.x + c.w; x++) if (px[y * G.w + x] > 128) lit++;
@@ -87,7 +88,7 @@ module.exports = [
             assert.deepStrictEqual(Object.keys(s.binds).sort(), samplers, s.name);
             Object.keys(s.binds).forEach((k) => assert.ok(s.assets.some((a) => a.name === s.binds[k]), s.name + ' ' + k));
         });
-        assert.ok(/uniform vec4 u_dst\[4\]/.test(ST.horologyStages(ART, cfg)[0].fs));
+        assert.ok(/uniform vec4 u_q\[9\]/.test(ST.horologyStages(ART, cfg)[0].fs));
     }],
     ['the emulator hook: only main.js reads HOROLOGY_* env vars, emufeed.js loaded only when HOROLOGY_EMU_FEED is set', () => {
         fs.readdirSync(APP).filter((f) => /\.js$/.test(f) && f !== 'cluster_render_client.js').forEach((f) => {

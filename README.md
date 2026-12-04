@@ -4,7 +4,7 @@ Aplikacja dla iDrive 7 (MGU), która zakrywa zegary (KOMBI) własnym, zegarmistr
 gilosz, odsłonięte koła zębate i wskazówki z cieniem. Rysuje się przez usługę **cluster-render**
 (`robertnisipeanu/idrive-apps`) na pełnym panelu 1920×720. Budowana z myślą o X5 xDrive45e (G05, PHEV).
 
-![Podgląd panelu przy 214 km/h, D3](docs/preview.png)
+![Podgląd panelu przy 214 km/h i 7300 obr./min, D3](docs/preview.png)
 
 *Podgląd wygenerowany na komputerze (`tools/horology-art/make-art.mjs`) przy wartościach demonstracyjnych.*
 
@@ -12,16 +12,17 @@ gilosz, odsłonięte koła zębate i wskazówki z cieniem. Rysuje się przez us�
 
 | Tarcza | Skala | Źródło |
 |---|---|---|
-| Środek: prędkość | 0–260 km/h, cyfrowo prędkość i bieg | `Vehicle2.statusCarSpeed2`, bieg z `VehicleInformation` |
-| Środek: obroty | 0–8 tys. obr./min | obroty z kit (`Car`) |
-| Prawa: moc silnika | 0–300 kW | moment (kit `Car`) × obroty / 9549, nigdy poniżej 0 |
-| Prawa: e-motor | 0–80 (napęd), do −30 (rekuperacja) | `Efficiencytainment2.statusPowerRelativHybrid` |
-| Lewa, małe tarcze | olej i płyn chłodzący 50–130 °C, bateria HV 0–100 %, paliwo 0–100 % | temperatury z kit (`Car`), `Efficiencytainment2.statusChargeOfBatteryHybrid`, `KombiIF.statusRangeTankStatus` |
+| Środek, lewa duża: prędkość | 0–260 km/h, cyfrowo prędkość i bieg | `Vehicle2.statusCarSpeed2`, bieg z `VehicleInformation` |
+| Środek, prawa duża: obroty | 0–8 tys. obr./min, cyfrowo obroty (co 10) i tryb jazdy | obroty z kit (`Car`), tryb z `FES` |
+| Prawy róg: moc silnika | 0–300 kW | moment (kit `Car`) × obroty / 9549, nigdy poniżej 0 |
+| Prawy róg: e-motor | 0–80 (napęd), do −30 (rekuperacja) | `Efficiencytainment2.statusPowerRelativHybrid` |
+| Lewy róg, małe tarcze | olej i płyn chłodzący 50–130 °C, bateria HV 0–100 %, paliwo 0–100 % | temperatury z kit (`Car`), `Efficiencytainment2.statusChargeOfBatteryHybrid`, `KombiIF.statusRangeTankStatus` |
 
 **Styl do wyboru** (Look → Style): *Watch* (domyślny: stalowe wskazówki, pomarańczowa strefa obrotów, rubiny),
 *BMW* (pomarańczowo-czerwone wskazówki, czerwona strefa, płyta ze szczotkowanego aluminium, stalowe kapsle
 zamiast rubinów, cienka podświetlona linia w skalach) albo *Dark* (te same elementy w ciemnym grafitowym metalu, czerwone
-wskazówki i strefa obrotów, niebieskie podświetlenie skal i niebieskie kapsle). Bez znaków BMW.
+wskazówki i strefa obrotów, niebieskie podświetlenie skal i niebieskie kapsle). Na dole między dużymi tarczami logo M
+(we wszystkich stylach; znak BMW, dodany na życzenie właściciela).
 
 ![Styl BMW](docs/preview-bmw.png)
 
@@ -31,9 +32,9 @@ wskazówki i strefa obrotów, niebieskie podświetlenie skal i niebieskie kapsle
 
 *Styl Dark, również z shadera aplikacji.*
 
-**Tło do wyboru** (Look → Background): *Steel plate* (domyślne, tarcze osadzone w stalowej płycie, jak na podglądzie)
+**Tło do wyboru** (Look → Background): *Steel collars* (domyślne, każda tarcza w polerowanym kołnierzu z cieniem)
 albo *Black* (same okrągłe tarcze na ciemnym tle). Styl i tło można łączyć dowolnie. Zmiana w trakcie jazdy przebudowuje nakładkę od nowa;
-każde połączenie mieści się w budżecie pamięci renderera (do 4,7 MiB z 5 MiB).
+każde połączenie mieści się w budżecie pamięci renderera (do 4,6 MiB z 5 MiB).
 
 Brak wartości oznacza brak wskazówki. Aplikacja nigdy nie parkuje wskazówki na zerze i nie wymyśla wartości.
 
@@ -45,7 +46,7 @@ Brak wartości oznacza brak wskazówki. Aplikacja nigdy nie parkuje wskazówki n
 - Skale są tylko metryczne: km/h, °C i kW.
 - Skalowanie SoC (surowa wartość / 2, jak w Eco Quest) i poziomu paliwa (litry / 69 l zbiornika) **nie jest
   zweryfikowane** na X5 45e.
-- Pamięć renderera: 4 887 456 B (ok. 4,7 MiB) z budżetu 5 MiB, przy 16 MiB wspólnych dla wszystkich aplikacji.
+- Pamięć renderera: 4 745 120 B (ok. 4,5 MiB) z budżetu 5 MiB, przy 16 MiB wspólnych dla wszystkich aplikacji.
 
 ## Instalacja (przez MGU Store, gdy będziesz gotów)
 

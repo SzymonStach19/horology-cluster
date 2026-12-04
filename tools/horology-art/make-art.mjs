@@ -91,7 +91,7 @@ try {
     fs.writeFileSync(out, JSON.stringify(json) + '\n');
     console.log('wrote ' + out + ' (' + fs.statSync(out).size + ' bytes)');
 
-    await page.evaluate(() => window.preview(214, 7300, 'D3', 102, 84, 58, 41, 175, 12));
+    await page.evaluate(() => window.preview(214, 7300, 'D3', 102, 84, 58, 41, 175, 12, 'sport'));
     fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
     await page.locator('#cv').screenshot({ path: path.join(root, 'docs/preview.png') });
     console.log('wrote docs/preview.png');

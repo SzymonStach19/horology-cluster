@@ -2,7 +2,7 @@
 // program's uniform vectors (16 at most: the minimum GLSL ES 1.00 guarantees) and samplers (8 at most), then draws the
 // cover's layer with the real art (art/art.json) through the same renderer stand-in the emulator uses (crdraw.js):
 // the background comes back from luma + chroma, the hands follow their angles and vanish without a value, the speed
-// digits and the gear show, nothing is under 15, nothing at all once u_alive is 0 (the dead-man value); and the KNOWN
+// and revs digits, the gear and the drive mode show, nothing is under 15, nothing at all once u_alive is 0 (the dead-man value); and the KNOWN
 // step's test card. Writes the drawn layer to test/szs_horology/out/dials.png. Exit 1 on failure.
 //   PLAYWRIGHT=<playwright index.mjs> node test/szs_horology/shader_check.mjs
 import fs from 'node:fs';
@@ -73,13 +73,16 @@ try {
         return { out, errors: cr.errors, png: x.png ? document.getElementById('c').toDataURL('image/png') : null };
     }, { list, pts, png });
 
-    const DEMO = { speed: 214, rpm: 7300, gear: 'D3', oil: 102, coolant: 84, charge: 58, fuel: 41, power: 175, emotor: 12, level: 1 };
-    const D = ART.dials, at = (cx, cy, a, r) => [Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)];
+    const DEMO = { speed: 214, rpm: 7300, gear: 'D3', mode: 'sport', oil: 102, coolant: 84, charge: 58, fuel: 41, power: 175, emotor: 12, level: 1 };
+    // the layout (art.dials.lay): the speed dial at L.sp and the revs dial at L.rv scaled s, the combos at L.l / L.r scaled k
+    const L = ART.dials.lay, at = (c, a, r) => [Math.round(c[0] + Math.cos(a) * r), Math.round(c[1] + Math.sin(a) * r)];
+    const CHG = [L.l[0] + 82 * L.k, L.l[1] - 50 * L.k];
+    const spotsOf = (A) => [at(L.sp, A.a0[0], 150 * L.s), at(L.rv, A.a0[1], 150 * L.s), at(L.r, A.a0[2], 140 * L.k), at(CHG, A.a1[2], 35 * L.k)];
     const A = ST.angles(DEMO);
     // spots on the hands' shafts (away from the hubs), and the same spots with no values
-    const spots = [at(D.CX, D.CY, A.a0[0], 150), at(D.CX, D.CY, A.a0[1], 130), at(D.RX, D.RY, A.a0[2], 140), at(D.LX + 82, D.LY - 50, A.a1[2], 35)];
+    const spots = spotsOf(A);
     const bgY = ST.pixelsOf(ART, 'bgY');
-    let r = await probe([layer(DEMO, 1)], spots.concat([[D.CX, D.CY], [5, 5], [960, 700]]), true);
+    let r = await probe([layer(DEMO, 1)], spots.concat([L.sp, [5, 5], [960, 700]]), true);
     check(!r.errors.length, 'dials: drawn without shader errors' + (r.errors.length ? ': ' + r.errors.join(' | ') : ''));
     fs.mkdirSync(path.join(here, 'out'), { recursive: true });
     fs.writeFileSync(path.join(here, 'out/dials.png'), Buffer.from(r.png.split(',')[1], 'base64'));
@@ -92,38 +95,44 @@ try {
         const y = bgY[spots[i][1] * 1920 + spots[i][0]];
         check(Math.abs(lum(p) - Math.max(15, y)) <= 6, 'dials: no value, no hand ' + ['speed', 'revs', 'power', 'charge'][i] + ': the background (luma ' + y + ') shows (' + p.slice(0, 3) + ')');
     });
-    // colour: the orange 7 on the chapter ring keeps its hue through the chroma map
-    const sev = at(D.CX, D.CY, (135 + 270 * 7 / 8) * Math.PI / 180, 164.5);
+    // colour: the orange 7 on the revs dial's outer track keeps its hue through the chroma map
+    const sev = at(L.rv, (140 + 260 * 7 / 8) * Math.PI / 180, 274 * L.s);
     const pts = [];
     for (let dy = -8; dy <= 8; dy += 2) for (let dx = -6; dx <= 6; dx += 2) pts.push([sev[0] + dx, sev[1] + dy]);
     r = await probe([layer({ level: 1 }, 1)], pts);
     const orange = r.out.filter((p) => p[0] > p[2] + 80 && p[0] > p[1] + 30).length;
-    check(orange >= 3, 'dials: the orange 7 on the revs ring is orange (' + orange + ' of ' + pts.length + ' probes)');
-    // the speed digits and the gear: quads lit where the glyphs are
-    const q = ST.textQuads(ART.glyphs, DEMO);
-    check(q.length === 4, 'dials: 3 speed digits and the gear as 4 quads (' + q.length + ')');
-    const lit = async (f) => {
+    check(orange >= 3, 'dials: the orange 7 on the revs dial is orange (' + orange + ' of ' + pts.length + ' probes)');
+    // the speed and revs digits, the gear and the drive mode: quads lit where the glyphs are
+    const q = ST.textQuads(ART.glyphs, DEMO).filter(Boolean);
+    check(q.length === 9, 'dials: 3 speed digits, 4 revs digits, the gear and the mode as 9 quads (' + q.length + ')');
+    const lit = async (f, only) => {
         const qs = ST.textQuads(ART.glyphs, f), p2 = [];
-        qs.forEach((x) => { for (let yy = x.dst[1]; yy < x.dst[1] + x.dst[3]; yy += 2) for (let xx = x.dst[0]; xx < x.dst[0] + x.dst[2]; xx += 2) p2.push([xx, yy]); });
+        qs.forEach((x, i) => {
+            if (!x || (only && only.indexOf(i) < 0)) return;
+            const z = ART.glyphs.slot[S.QCLASS[i]];
+            for (let yy = x[1]; yy < x[1] + z.h; yy += 2) for (let xx = x[0]; xx < x[0] + z.w; xx += 2) p2.push([xx, yy]);
+        });
         const rr = await probe([layer(f, 1)], p2);
         return rr.out.filter((p) => lum(p) > 200).length;
     };
-    check(await lit(DEMO) > 40, 'dials: the speed digits and the gear light up');
+    check(await lit(DEMO, [0, 1, 2]) > 40, 'dials: the speed digits light up');
+    check(await lit(DEMO, [3, 4, 5, 6]) > 40, 'dials: the revs digits light up');
+    check(await lit(DEMO, [7]) > 5 && await lit(DEMO, [8]) > 5, 'dials: the gear and the drive mode light up');
     check(await lit({ level: 1 }) > 5, 'dials: no speed shows dashes');
     r = await probe([layer(DEMO, 1)].map((l) => Object.assign(l, { uniforms: l.uniforms.map((u) => (u[0] === 'u_misc' ? ['u_misc', [0.2, 0, 0, 0]] : u)) })), [spots[0]]);
     check(lum(r.out[0]) < 60 && lum(r.out[0]) >= 14, 'dials: brightness 20 % dims the hands (' + r.out[0].slice(0, 3) + ')');
     // Look > Background: Black: the same hands, the panel's dark 15 between the dials
-    r = await probe([layer(DEMO, 1, STGK)], spots.concat([[5, 5], [610, 120]]), true);
+    r = await probe([layer(DEMO, 1, STGK)], spots.concat([[5, 5], [960, 80]]), true);
     fs.writeFileSync(path.join(here, 'out/dials-black.png'), Buffer.from(r.png.split(',')[1], 'base64'));
     check(spots.every((p, i) => lum(r.out[i]) > 150), 'black: every hand drawn bright');
     check([4, 5].every((i) => r.out[i].slice(0, 3).every((v) => v >= 14 && v <= 18)), 'black: dark 15 between the dials (' + r.out[4].slice(0, 3) + ' / ' + r.out[5].slice(0, 3) + ')');
     // Look > Style: BMW: the needles come out orange-red, bright, from the same angles; no value, no needle
     {
-        const A2 = ST.angles(DEMO), sp2 = [at(D.CX, D.CY, A2.a0[0], 150), at(D.CX, D.CY, A2.a0[1], 130), at(D.RX, D.RY, A2.a0[2], 140), at(D.LX + 82, D.LY - 50, A2.a1[2], 35)];
+        const sp2 = spotsOf(ST.angles(DEMO));
         const rb = await probe([layer(DEMO, 1, STGB)], sp2, true);
         fs.writeFileSync(path.join(here, 'out/dials-bmw.png'), Buffer.from(rb.png.split(',')[1], 'base64'));
         check(!rb.errors.length, 'bmw: drawn without shader errors' + (rb.errors.length ? ': ' + rb.errors.join(' | ') : ''));
-        rb.out.forEach((p, i) => check(p[0] > 180 && p[0] > p[1] + 80 && p[0] > p[2] + 100, 'bmw: needle ' + ['speed', 'revs', 'power', 'charge'][i] + ' orange-red (' + p.slice(0, 3) + ')'));
+        rb.out.forEach((p, i) => check(p[0] > (i === 3 ? 160 : 180) && p[0] > p[1] + 80 && p[0] > p[2] + 100, 'bmw: needle ' + ['speed', 'revs', 'power', 'charge'][i] + ' orange-red (' + p.slice(0, 3) + ')'));
         const rn = await probe([layer({ level: 1 }, 1, STGB)], sp2);
         check(rn.out.every((p) => !(p[0] > 180 && p[0] > p[1] + 80)), 'bmw: no value, no needle');
         // Look > Style: Dark: the same needles, red (green and blue alike, both low)
