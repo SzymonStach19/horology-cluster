@@ -33,7 +33,10 @@ memory as cluster-render counts it (budget 5 MiB of its 16 MiB):
 The shader (`shader.js`, `dialsFs`) turns the background back into RGB, turns each pixel into each hand's frame to
 sample its sprite (its shadow offset on screen), draws the hub caps analytically and the live text as nine glyph quads
 (three speed digits, four revs digits, the gear, the drive mode). The layout comes from art.json (`dials.lay`: the
-centre dials at scale 0.86, centred on the panel at y 410, the corner dials at 0.76 and y 535; in Ready BMW draws a box over the revs dial near its 6 and the gear box below it, above our layer). Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil,
+centre dials at scale 0.78, close together, centred on the panel at y 395, the corner dials at 0.88 and y 510, all clear
+of BMW's notch, P box and parking-brake light). The shader leaves BMW's gear window clear (alpha 0, `GEAR_WIN` x
+1374..1480, y 636..720): any app pixel over it makes the KOMBI latch its safety black box over the revs dial (found by
+Cockpit+, Hyperionism/idrive7-cockpit-plus `shared/visible.js`), so the gear indicator shows through. Uniforms: `u_a0` (speed, revs, power, e-motor), `u_a1` (oil,
 coolant, charge, fuel) as angles in radians, `u_q[9]` (each quad's spot on the panel and its slot in the atlas; x under
 0: unused), `u_misc` (brightness), `u_alive`: 13 vectors, 4 samplers. An angle under -50 draws no hand. The
 output is never under 15 (the LCD shows 0 as its lit backlight).

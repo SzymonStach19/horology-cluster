@@ -24,6 +24,13 @@ zamiast rubinów, cienka podświetlona linia w skalach) albo *Dark* (te same ele
 wskazówki i strefa obrotów, niebieskie podświetlenie skal i niebieskie kapsle). Na dole między dużymi tarczami logo M
 (we wszystkich stylach; znak BMW, dodany na życzenie właściciela).
 
+**Układ:** dwie duże tarcze (prędkość i obroty) stoją blisko siebie na środku, dwie mniejsze po bokach. Wszystkie omijają
+wcięcie BMW u góry, pole „P” i kontrolkę hamulca postojowego, a test w `hybrid.test.js` to sprawdza. **Okienko biegów BMW
+zostaje przezroczyste** (x 1374–1480, y 636–720), więc widać w nim wskaźnik biegów. Czarne pole, które pojawiało się na
+prawej dużej tarczy, to zabezpieczenie zegarów: BMW włącza je, gdy jakaś aplikacja zakryje okienko biegów. Ustalił to
+[Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) (`shared/visible.js`). Z okienkiem czarne pole nie
+powinno się pojawiać; do sprawdzenia w aucie.
+
 ![Styl BMW](docs/preview-bmw.png)
 
 *Styl BMW narysowany przez shader aplikacji (`shader_check`).*

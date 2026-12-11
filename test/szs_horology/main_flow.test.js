@@ -520,7 +520,7 @@ module.exports = [
         await until(() => r.live().length === 0, 1000, 'drop');
         await until(() => r.lines.some((l) => /^release confirmed \(mode\)/.test(l)), 3000, 'release');
         const d = fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
-        [new RegExp('start: Horology Cluster ' + SPEC.version.replace(/\./g, '\\.') + ', node v'), /> \{"op":"hello","app":"szs_horology","proto":1\}/, /> pixels bgY \(asset \d+, r8 1920x720\): 1382400 B/,
+        [new RegExp('start: Horology Cluster ' + SPEC.version.replace(/\./g, '\\.') + ', node v'), /> \{"op":"hello","app":"szs_horology","proto":1\}/, /> pixels bgYk \(asset \d+, r8 1920x720\): 1382400 B/,
             /> \{"op":"layer","ref":\d+,"target":"panel","kind":"effect","class":"content","z":90,"x":0,"y":0,"w":1920,"h":720,"visible":0,"exclusive":0,"contend":0,"fs":"\d+ chars"\}/,
             /cover: stage 1 DIALS made hidden \(layer \d+, 4 assets, \d+ B\)/, /> \{"op":"set","ref":\d+,"visible":1\}/, /> \{"op":"bind",/,
             /cover: stage 1 DIALS confirmed and written: bound/,
@@ -630,8 +630,8 @@ module.exports = [
         assert.ok(Number(re.exec(l)[1]) > 0, l);
         await r.done();
     }],
-    ['Look > Background: Black while shown rebuilds the cover with the black pair (bgYk, bgCk) on a new connection and shows it', async () => {
-        const r = await shownApp({});
+    ['Look > Background: Black (the default) shows the black pair; Black while shown from Steel collars rebuilds the cover with it on a new connection', async () => {
+        const r = await shownApp({ background: 'plate' });
         const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
         assert.ok(/> pixels bgY \(/.test(diag()) && !/> pixels bgYk /.test(diag()));
         const before = mine(r)[0].conn;
@@ -645,6 +645,7 @@ module.exports = [
         const r = await shownApp({});
         const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
         const before = mine(r)[0].conn;
+        r.settings.set('background', 'plate');
         r.settings.set('theme', 'bmw');
         await until(() => /> pixels bgYb \(/.test(diag()) && /> pixels handsB \(/.test(diag()), 6000, 'the BMW art uploaded');
         await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again');
@@ -654,6 +655,7 @@ module.exports = [
         const r = await shownApp({});
         const diag = () => fs.readFileSync(path.join(r.dataDir, 'horology-diag.log'), 'utf8');
         const before = mine(r)[0].conn;
+        r.settings.set('background', 'plate');
         r.settings.set('theme', 'dark');
         await until(() => /> pixels bgYd \(/.test(diag()) && /> pixels handsB \(/.test(diag()), 6000, 'the dark art uploaded');
         await until(() => mine(r).length === 1 && mine(r)[0].conn !== before && coverUp(r), 6000, 'shown again');

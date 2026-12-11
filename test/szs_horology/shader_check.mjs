@@ -143,6 +143,11 @@ try {
     }
     r = await probe([layer(DEMO, 0)], spots.concat([[5, 5]]));
     check(r.out.every((p) => p[0] + p[1] + p[2] === 0), 'dials: u_alive 0 draws nothing (' + JSON.stringify(r.out[0]) + ')');
+    // BMW's gear window (shader GEAR_WIN) stays clear, or the KOMBI latches its black box; just outside it, drawn
+    const W = require('../../apps/szs_horology/shader').GEAR_WIN;
+    r = await probe([layer(DEMO, 1)], [[W[0] + 2, W[1] + 2], [(W[0] + W[2]) >> 1, 700], [W[2] - 2, 719], [W[0] - 3, 700], [W[2] + 3, 700], [1427, W[1] - 3]]);
+    check(r.out.slice(0, 3).every((p) => p[0] + p[1] + p[2] === 0) && r.out.slice(3).every((p) => p[0] + p[1] + p[2] >= 45),
+        'dials: the gear window clear, drawn around it (' + JSON.stringify(r.out.map((p) => p.slice(0, 3))) + ')');
 
     // the KNOWN step: the card (all 255) in the middle, a dial's rim, nothing at u_alive 0
     const K = ST.knownStages(() => null, cfg)[0];

@@ -13,7 +13,32 @@ const sc = (k, raw) => { const c = cfg.scaling[k]; return typeof raw !== 'number
 const DEG = Math.PI / 180;
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-3, what + ': ' + a + ' vs ' + b);
 
+// what BMW draws over every app layer in Ready (panel px, measured from a photo of the car): [name, x0, y0, x1, y1]; and
+// its gear window, which the cover leaves clear (shader GEAR_WIN), or the KOMBI latches its black box right of the middle
+const BMW_BOXES = [['the notch at the top middle', 756, 0, 1186, 122], ['the P box', 1404, 642, 1474, 681],
+    ['the parking-brake light', 1830, 195, 1885, 248], ['the gear window'].concat(S.GEAR_WIN)];
 module.exports = [
+    ['layout: two big dials (speed, revs) and two smaller ones, mirror-symmetric, each with its collar clear of what BMW draws in Ready and of the gear window', () => {
+        const L = ART.dials.lay;
+        assert.deepStrictEqual([L.sp[0] + L.rv[0], L.sp[1], L.l[0] + L.r[0], L.l[1]], [1920, L.rv[1], 1920, L.r[1]], 'mirrored');
+        const rb = 330 * L.s + 13;
+        assert.ok(L.rv[0] - L.sp[0] - 2 * rb <= 20, 'the big dials close together: ' + Math.round(L.rv[0] - L.sp[0] - 2 * rb) + ' px apart');
+        const dials = [['speed', L.sp, rb], ['revs', L.rv, rb], ['left', L.l, 212 * L.k + 10], ['right', L.r, 214 * L.k + 10]];
+        dials.forEach(([n, c, r]) => {
+            assert.ok(c[0] - r >= 0 && c[0] + r <= 1920 && c[1] - r >= 0 && c[1] + r <= 720, n + ' on the panel');
+            BMW_BOXES.forEach(([bn, x0, y0, x1, y1]) => {
+                const dx = Math.max(x0 - c[0], 0, c[0] - x1), dy = Math.max(y0 - c[1], 0, c[1] - y1);
+                assert.ok(Math.hypot(dx, dy) >= r + 6, n + ' dial clear of ' + bn + ': ' + Math.round(Math.hypot(dx, dy) - r) + ' px');
+            });
+        });
+    }],
+    ['the cover leaves BMW\'s gear window clear (alpha 0): Cockpit+\'s GEAR_WIN and the X5\'s P box inside it', () => {
+        const W = S.GEAR_WIN, inside = (b) => b[0] >= W[0] && b[1] >= W[1] && b[2] <= W[2] && b[3] <= W[3];
+        assert.ok(inside([1380, 656, 1460, 720]), 'Cockpit+ GEAR_WIN');
+        assert.ok(inside([1404, 642, 1474, 681]), 'the P box measured on the X5');
+        const fs = S.dialsFs(ART);
+        assert.ok(fs.indexOf('vec4(col, u_alive * clear)') > 0 && fs.indexOf('q.x >= ' + W[0] + '.0') > 0, 'the window in the shader');
+    }],
     ['decodeNeedle: a plain record, one in a list, 255 is no value', () => {
         const f = (d, r) => ({ displayActualValuePowerRelativeDrivingElectric: d, displayActualValuePowerRelativeRecuperation: r });
         assert.deepStrictEqual(H.decodeNeedle(f(40, 0)), { drive: 40, recup: 0 });
